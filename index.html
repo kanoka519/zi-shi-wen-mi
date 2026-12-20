@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.8.0）
+     模塊：styles.css / body.html / data-case.js / data-case2.js / data-case3.js / data-case4.js / engine.js / fx.js / embedding.js / ui.js
+     改遊戲請改 src/ 模塊再行 build-space.mjs，唔好直接改呢份組裝產物。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>子時問米 — 《第七夜的茶》·《渡輪霧》·《戲棚火》·《圍村祠堂》</title>
+<style>
+/* 《子時問米》v0.7.0 — styles.css
+   UI 採用外部 v3 原型風格（Kanon 揀選）：夜色底、金／硃砂／玉色、襯線標題、玻璃感面板 */
+:root{--bg:#0a0c12;--bg-day:#14100d;--surface:rgba(24,21,20,.88);--surface2:rgba(34,29,27,.92);
+--border:rgba(212,175,114,.22);--border2:rgba(212,175,114,.48);--gold:#d9b372;--crimson:#c93b3b;
+--jade:#63b5a5;--ink:#efe7da;--muted:#a99d8d;--good:#9dbb7a;--bad:#d97b6c;--radius:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body.hit-stop{filter:contrast(1.28) saturate(1.2)}
+body.hit-stop *{transition:none!important}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:14px 14px 60px;
+background:radial-gradient(ellipse at 50% 0%,rgba(217,179,114,.14),transparent 55%),linear-gradient(180deg,rgba(10,12,18,.55),rgba(10,12,18,.78));
+border-left:1px solid rgba(212,175,114,.08);border-right:1px solid rgba(212,175,114,.08);}
+h1{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-size:30px;margin:8px 0 2px;
+letter-spacing:.3em;color:var(--gold)}
+.sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px 12px;
+background:rgba(12,11,13,.82);border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(8px)}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--border2);
+color:var(--jade);background:rgba(99,181,165,.10)}
+.pill b{color:var(--gold)}
+#log{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+padding:14px;height:320px;max-height:60vh;overflow-y:auto;white-space:pre-wrap;font-size:15px}
+#log .who{color:var(--gold);font-weight:700}
+#log .soul{color:#b7e3d8}
+#log .sys{color:var(--muted);font-size:13px}
+#log .good{color:var(--good)} #log .bad{color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+button{background:var(--surface2);color:var(--ink);border:1px solid var(--border);
+border-radius:10px;padding:9px 14px;font-size:15px;cursor:pointer;transition:border-color .15s}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--crimson);border-color:var(--crimson);color:#fff;font-weight:700}
+button.sel{background:var(--gold);color:#241a0e;border-color:var(--gold);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.panel{display:none;background:var(--surface);border:1px solid var(--border);
+border-radius:var(--radius);padding:14px}
+.panel.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+input[type=text]{flex:1;min-width:200px;background:rgba(10,12,18,.7);color:var(--ink);
+border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:15px}
+select{background:var(--surface2);color:var(--ink);border:1px solid var(--border);
+border-radius:10px;padding:9px;font-size:15px}
+.note{color:var(--muted);font-size:13px;margin:6px 0}
+.prep{list-style:none;padding:0;margin:8px 0}
+.prep li{padding:4px 0;color:var(--muted)}
+.prep li.done{color:var(--jade)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.board>div{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px}
+details{margin-top:14px;background:var(--surface);border:1px solid var(--border);
+border-radius:var(--radius);padding:12px}
+summary{cursor:pointer;color:var(--gold);font-weight:700}
+@media(max-width:560px){.board{grid-template-columns:1fr}h1{font-size:24px}}
+
+/* ===== Space 版適配（手機安全區／觸控尺寸／防輸入放大） ===== */
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input[type=text]{min-height:40px}
+input[type=text],select{font-size:16px}
+select{max-width:100%}
+summary{padding:8px 0;min-height:40px}
+.chip{font-size:14px}
+#shareBtn{margin-top:12px}
+@media(max-width:560px){
+  .wrap{padding:12px 12px 48px}
+  #log{height:280px}
+  input[type=text]{min-width:0;flex:1 1 150px}
+  .row>select{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<!-- 《子時問米》v0.8.0 — body.html 介面結構 -->
+<div class="wrap">
+<h1>子時問米</h1>
+<div class="sub" id="caseSub">第一關《第七夜的茶》· 白天查活人，夜晚問死者 · 純本地運行，無需登入</div>
+
+<div class="status">
+<span class="pill">時段 <b id="stPhase">未開始</b></span>
+<span class="pill">行動點 <b id="stAction">-</b></span>
+<span class="pill">香火 <b id="stIncense">-</b></span>
+<span class="pill">招魂夜 <b id="stNight">0/2</b></span>
+<span class="pill">指控剩 <b id="stAccuse">2</b></span>
+<span class="pill" id="embStatus">語意理解：純規則模式</span>
+<span class="pill">提示剩 <b id="stHint">3</b></span>
+</div>
+
+<div id="log"></div>
+
+<div class="row" id="caseRow">
+<button data-case="tea" class="sel">第一關《第七夜的茶》</button>
+<button data-case="ferry">第二關《渡輪霧》</button>
+<button data-case="opera">第三關《戲棚火》</button>
+<button data-case="hall">第四關《圍村祠堂》</button>
+</div>
+
+<div class="row" id="startRow">
+<button id="startBtn" class="primary">接案</button>
+<button id="hintBtn">向助手求提示</button>
+<button id="soundBtn">音效：開</button>
+<button id="restartBtn" style="display:none">重新開始</button>
+</div>
+
+<div class="tabs" id="tabs" style="display:none">
+<button data-tab="ask" class="sel">盤問</button>
+<button data-tab="search">搜證</button>
+<button data-tab="summon">招魂準備</button>
+<button data-tab="confront">拆穿</button>
+<button data-tab="accuse">指控</button>
+</div>
+
+<section class="panel" id="panel-ask">
+<div class="row" id="suspectRow"></div>
+<div class="row">
+<input type="text" id="askInput" maxlength="256" placeholder="自由輸入問題…例如：你當晚去了哪裡？有沒有回過茶樓？">
+<button id="askBtn" class="primary">問</button>
+</div>
+<div class="row" id="askChips"></div>
+<div class="note">關鍵詞氣泡（點選即填入問題，可自由修改）：</div>
+<div class="row" id="bubbles"></div>
+<div class="note">問中話題扣 1 行動點；閒聊不扣，但問太多對方會不耐煩。複合問題每回合最多辨認 3 個話題。</div>
+</section>
+
+<section class="panel" id="panel-search">
+<div class="row" id="searchRow"></div>
+<div class="note">搜證扣行動點，每處只能搜一次。有些證據有前置條件：先問人、先取得證物，才查得到。</div>
+</section>
+
+<section class="panel" id="panel-summon">
+<p style="margin-top:0">招魂能取得大量證據，因此必須準備充足。清單齊全才開壇最穩妥；未齊全也可嘗試，但魂魄殘缺、香火減半，準備太少還可能招錯魂。</p>
+<ul class="prep" id="prepList"></ul>
+<div class="row">
+<button id="buyOfferingBtn">準備供品（1 行動點）</button>
+</div>
+<div class="row" id="ritualRow">
+<button id="ritual1">1. 擺三炷清香</button>
+<button id="ritual2" disabled>2. 硃砂寫八字</button>
+<button id="ritual3" disabled>3. 搖鈴唸請魂咒</button>
+<button id="summonBtn" class="primary">子時開壇招魂</button>
+<button id="overburnBtn" style="display:none">燃指續香（透支明日精力，香火 +2）</button>
+<button id="endNightBtn" style="display:none">送魂，完結今晚</button>
+</div>
+<div id="soulBox" style="display:none">
+<div class="row">
+<input type="text" id="soulInput" maxlength="256" placeholder="自由問死者…例如：那晚你聞到了什麼？你有什麼話想對子軒說？">
+<button id="soulBtn" class="primary">問魂</button>
+</div>
+<div class="row" id="soulChips"></div>
+<div class="row" id="soulConfrontRow" style="display:none">
+<select id="soulConfrontWhat"></select>
+<button id="soulConfrontBtn">向魂魄出示證物</button>
+</div>
+<div class="note">想問什麼都可以自由問——那晚的味道聲音氣味、身邊的人、往事、心願都可以。每問一句燒一截香；同一件事追問，他會講深一層。有些事死者可能不肯說真話，要用白天物證向他出示拆穿；但不要亂逼，逼太盡魂魄會散。</div>
+</div>
+</section>
+
+<section class="panel" id="panel-confront">
+<p style="margin-top:0">以證據或魂魄碎片對質某人的口供。選對才能拆穿；選錯扣 1 行動點並降低好感，但不鎖死，可換組合再試。</p>
+<div class="row">
+<select id="confrontWho"></select>
+<select id="confrontWhat"></select>
+<select id="confrontWhat2" style="display:none"></select>
+<select id="confrontWhat3" style="display:none"></select>
+<button id="confrontBtn" class="primary">當面拆穿</button>
+</div>
+<div class="note" id="confessionBox" style="display:none">坦白路線：集齊兇手三件心結證據同死者遺物，在上方選三件組合一次攤開，令他心甘情願坦白；組合選錯扣 1 行動點。只選一件則是普通拆穿。</div>
+</section>
+
+<section class="panel" id="panel-accuse">
+<p style="margin-top:0">三鎖定指控：兇手、手法、關鍵鐵證必須同時正確。最多 2 次，兩次都錯便以懸案收尾。</p>
+<div class="row">
+<select id="accuseWho"></select>
+<select id="accuseHow"></select>
+<select id="accuseWhat"></select>
+<button id="accuseBtn" class="primary">提交指控・定案</button>
+</div>
+</section>
+
+<details id="boardDetails" style="display:none">
+<summary id="boardSummary">陰陽卷宗（口供／物證魂片）</summary>
+<div class="board">
+<div><b>白紙口供</b><div id="notes">未有記錄。</div></div>
+<div><b>硃砂物證／魂片</b><div id="evidenceBoard">未有證物。</div></div>
+</div>
+</details>
+<button id="shareBtn" style="display:none">生成結案硃批卡（PNG）</button>
+<p class="note">原型說明：真相寫在案件數據中，由規則引擎控制；語意理解模型（約 24MB）會在背景下載並在本機運行，只負責理解問題的問法，下載失敗時自動退回純規則模式，遊戲照常進行。內容提示：死亡、喪親主題；民俗與藥理細節為虛構原型，正式版會查證。</p>
+</div>
+<script>
+"use strict";
+
+/* ===== src/data-case.js ===== */
+// 《子時問米》v0.7.0 — data-case.js 案件數據（真相層：嫌疑人/話題/魂魄/搜證/提示）
+// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+let SUSPECTS = {
+partner:{name:"羅志強（合夥人）", mood:0,
+answers:{
+alibi:"那晚我在家看球賽，整晚沒有出門，更沒有回過茶樓。",
+money:"生意是差了一點，但還不至於……我和福生是幾十年兄弟，金錢不必分得那麼清。",
+relationship:"我是福生的合夥人，也是從小認識的兄弟，茶樓是我們一起打拚的。我們沒有吵架，他脾氣硬，我讓著他而已。",
+identity:"我是羅志強，茶樓合夥人，福生幾十年的兄弟。",
+person_son:"陳子軒是福生的兒子，一直想賣掉茶樓，兩父子為這件事吵過很多次。",
+person_partner:"我就是羅志強，茶樓合夥人。",
+person_worker:"輝叔是茶樓老伙計，做了幾十年，店裡還拖欠他兩個月薪水。",
+person_victim:"陳福生是茶樓老闆，我幾十年的兄弟，也是我的合夥人。",
+lastseen:"我最後見福生是那天下午在店裡談生意，晚上我沒有回來。",
+deathopinion:"福生心臟不好，我以為是病發……但你們這樣查，難道另有內情？",
+suspectopinion:"誰可疑？我不知道。子軒急著賣店，輝叔被拖欠薪水，但我不亂指人。",
+backdoor:"後門？我很少走後門，那晚更沒有。",
+medicine:"福生的藥我不清楚，他自己保管。",
+health:"他心臟一向不好，醫生叫他不要喝濃茶，他偏不聽。",
+tea:"他每晚打烊前喝一杯自己泡的茶，幾十年的習慣。",
+nickname:"小時候我叫他「阿福」，現在誰還這樣叫，肉麻。",
+shop:"賣店？我沒想過。子軒常提起，我不贊成。",
+birth:"福生的生辰？我只記得是春天，具體日子要問子軒。",
+food:"福生愛吃什麼？蓮蓉包吧，他吃了幾十年。"
+},
+challenge:"我沒有說謊！……你不信，就去查。",
+evasive:"這些事……和福生的死無關吧。",
+off:["你問這些無關的事做什麼？","我沒時間和你開玩笑。","查案就查案，不要亂問。"]},
+son:{name:"陳子軒（兒子）", mood:0,
+answers:{
+alibi:"那晚我和朋友吃飯，十一點才回家，之後才收到電話。",
+money:"我是想賣店，茶樓在虧錢，我不想守著一門賠本生意。",
+relationship:"他是我爸爸。我和他常吵架，他覺得我敗家，我覺得他固執，但他始終是我爸。",
+identity:"我是陳子軒，死者陳福生的兒子。",
+person_son:"我就是陳子軒，死者的兒子。",
+person_partner:"羅志強是羅叔，爸爸的合夥人，從小和爸爸一起長大。",
+person_worker:"輝叔是茶樓老伙計，跟了爸爸幾十年。",
+person_victim:"陳福生是我爸爸，茶樓老闆。",
+lastseen:"我最後見爸爸是那天傍晚，我們還吵了幾句，之後我去和朋友吃飯。",
+deathopinion:"我以為爸爸是心臟病發。他身體不好，又不肯戒茶。",
+suspectopinion:"誰會害爸爸？羅叔反對賣店，輝叔被拖欠薪水……我真的不知道。",
+backdoor:"後門平時鎖著，只有爸爸和羅叔有鑰匙。",
+medicine:"爸爸的心臟藥放在辦公室抽屜，他自己按時吃。",
+health:"爸爸心臟不好，正在服藥，但他不肯戒茶。",
+birth:"爸爸的生辰？農曆三月十八，子時出生。問來做什麼……你該不會想招魂吧？",
+food:"爸爸最喜歡吃蓮蓉包，小時候常買給我。",
+shop:"賣店的事羅叔最反對，他說這家店是他半生心血。",
+tea:"爸爸每晚打烊前自己泡一杯茶，幾十年的習慣，誰都不讓碰。",
+nickname:"爸爸的乳名？我不知道，他從來沒有提過。羅叔從小認識他，可能知道。"
+},
+challenge:"我沒有說謊！爸爸死了，我比誰都難受。",
+evasive:"我不知道。爸爸的事，他很少和我說。",
+off:["你是不是覺得是我做的？","我沒心情回答你那些無聊問題。","……隨便你問。"]},
+worker:{name:"輝叔（老伙計）", mood:0,
+answers:{
+alibi:"我打烊後就回家，那晚九點多離開，老闆還在喝茶。",
+money:"店裡拖欠我兩個月薪水，我生氣歸生氣，不會害老闆。",
+relationship:"我是茶樓的老伙計，跟了老闆幾十年，他待我不薄。",
+identity:"我是輝叔，在這家茶樓做了幾十年伙計。",
+person_son:"陳子軒是老闆的兒子，想賣店，和老闆常吵架。",
+person_partner:"羅志強是羅先生，老闆的合夥人，從小就認識老闆。",
+person_worker:"我就是輝叔，茶樓的老伙計。",
+person_victim:"陳福生是老闆，這家茶樓的東主。",
+lastseen:"我最後見老闆是打烊時，九點多，他還在喝茶，叫我先走。",
+deathopinion:"老闆那晚臉色不好，我以為是心臟問題。可是那杯茶……唉。",
+suspectopinion:"誰可疑我不敢亂說。羅先生和老闆為賣店的事談過幾次，臉色都不太好。",
+backdoor:"後門鑰匙只有老闆和羅先生有，我沒有。",
+medicine:"老闆的藥我見過，是心臟藥，放在辦公室。",
+food:"老闆最喜歡蓮蓉包，要新鮮出爐的，涼了他不吃。",
+tea:"老闆那杯茶是他自己泡的，那晚我看他泡完才離開。",
+nickname:"誰敢叫老闆的乳名？只有羅先生從小認識他，才會叫他「阿福」。",
+health:"老闆那晚臉色不好，我叫他早點休息，他說喝完這杯茶再說。",
+shop:"賣店？老闆不會賣的，這是他一生的心血。子軒提過，老闆很生氣。",
+birth:"老闆的生辰我不清楚，要問子軒，他家裡有族譜。"
+},
+challenge:"我這把年紀，說謊圖什麼？",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["年輕人，問話要有禮貌。","我老了，記性不好，不要捉弄我。","唉……"]},
+};
+let TOPICS = [
+["challenge",/講大話|說謊|唔信|不信|老實講|老實交代|扮嘢|報警|心虛|手震|講真話|坦白|你殺|殺咗|殺人|是不是你做|係咪你做|你做嘅/],
+["person_son",/陳子軒|子軒|死者的兒子|他的兒子|兒子|個仔|阿仔/],
+["person_partner",/羅志強|羅叔|羅先生|合夥人|拍檔/],
+["person_worker",/輝叔|老伙計|伙計|夥計|老員工/],
+["person_victim",/陳福生|福生|死者|老闆是誰|對老闆.*(了解|認識|看法|印象)|了解老闆|認識老闆/],
+["identity",/你是誰|你係邊個|係邊個|乜水|你叫什麼|叫咩名|名字|身份|報上名|稱呼你|職位|幾多歲|幾歲|做.*幾耐/],
+["lastseen",/最後.*見|上次見|對上一次|幾時見|什麼時候見|最後.*講|最後.*傾|碰面|傾偈/],
+["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|毒死|落毒|下毒|有毒|冇毒|中毒|俾人害|被人害|點樣冇咗|死了多久|死咗幾耐|什麼時候死|幾時死/],
+["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話/],
+["backdoor",/後門|後巷|監視器|閉路電視|鎖匙|鑰匙|cam|CAM/],
+["medicine",/藥|丸仔/],
+["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼/],
+["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|卡數|還清|找清|找數|帳目|賬目|盤數|街數|追數|手頭緊|遺囑/],
+["shop",/賣舖|賣店|賣掉|店面|頂手|頂讓|出售|盤給|盤讓|轉手|易手|結業|唔捨得|捨唔捨得|租約|租金|接手|話事|執笠|執唔執|會唔會執/],
+["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
+["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["tea",/茶杯|壺|斟|沖的|沖嘅|沖㗎|邊個沖|泡的|飲茶|喝茶|那杯茶|杯茶|什麼茶|咩茶|邊隻茶|邊款茶|哪種茶|飲開|喝慣|飲咗|幾多杯|瞓前|睡前|掂過/],
+["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤/],
+["food",/鍾意食|鍾意邊|喜歡吃|愛吃|點心|供品|祭品|拜.*用|最愛|蓮蓉|祭拜|啱食|喜好|嗜好|興趣/],
+["nickname",/乳名|暱稱|小名|花名|點叫|怎麼叫|怎麼稱呼|如何稱呼|稱呼|阿福|外號|嗌佢|福仔|細個.*叫|小時候.*叫|細個.*名|小時候.*名|佢叫|他叫/],
+];
+// 魂魄話題（v0.6.2 自由度升級）：話題由感官碎片擴到人物/往事/身後事，
+// 每話題多段遞進回答——重問同一話題會講深一層，問盡先淡出，唔再原句重播。
+// 順序即優先級：具體話題排前，泛稱（茶樓/賣）排後；複合問題最多答 3 個。
+let SOUL_TOPICS = [
+["greeting",/你好(?![嗎吗])|在嗎|喺唔喺度|聽到我|聽唔聽到我|喂|福生先生|陳先生|記唔記得我|記得我嗎/],
+["goodbye",/再見|安息|一路好走|保重|好好休息|瞓個好覺/],
+["howareyou",/還好嗎|你好嗎|你點呀|你點啊|你而家點|你現在怎樣|你而家點樣|你好唔好|舒唔舒服|冷唔冷|凍唔凍|累唔累|攰唔攰/],
+["son",/子軒|兒子|個仔|阿仔|孩子|細路|你個仔/],
+["partner",/志強|羅志強|阿強|合夥人|拍檔|兄弟|老友/],
+["worker",/輝叔|阿輝|伙計|夥計|老員工|員工/],
+["family",/家人|老婆|妻子|太太|媽媽|母親|爸爸|父親|屋企人|孫仔|孫女/],
+["lastperson",/最後.*(見|見到|嚟|來)|見到.*(誰|邊個)|誰來過|邊個嚟過|有人來過|有人嚟過|邊個入嚟|誰進來|邊個喺度|誰在場|邊個嚟搵|誰來找|嚟搵你|來找你|有冇人嚟|邊個搵你/],
+["lastnight",/那晚|嗰晚|當晚|最後一晚|死嗰晚|出事.*晚|臨死前|死之前|發生咩事|發生什麼事|發生了什麼/],
+["sight",/看見|見到|睇到|人影|身影|燈光|光線|眼前|畫面|燈熄|熄燈/],
+["smell",/聞到|聞唔聞|氣味|香味|香氣|臭味|陣味|咩味.*聞/],
+["taste",/脷|味道|苦|那杯茶|杯茶|喝|飲|舌|入口|吞|茶.*苦/],
+["sound",/靜|聲|聽到|聽見|聲音|響|動靜|腳步|鈴|電話響|手機響/],
+["nickname",/叫你|稱呼|乳名|小名|暱稱|阿福|誰叫|邊個叫/],
+["feeling",/感受|疼痛|痛|辛苦|死亡|死前|胸口|心口|胸|頭暈|暈|呼吸|喘|唞唔到氣|發麻|手腳/],
+["fear",/害怕|驚唔驚|恐懼|怕唔怕|怕不怕|怕嗎|驚嗎/],
+["forgive",/原諒|怪唔怪|怪不怪|怪他|怪佢|恨唔恨|恨不恨|恨他|嬲唔嬲|生氣嗎|怨恨|嬲邊個|嬲過/],
+["wish",/交代|心願|遺憾|放不下|放唔低|牽掛|想說|想講|未了|遺言|有咩想講|想同.*講/],
+["who",/搞鬼|背後|兇手|誰殺|誰害|邊個殺|邊個害|落手|入過嚟|邊個做|誰做的|下藥|落藥|邊個落/],
+["timeline",/幾點|打烊|收舖|關門|閂門|瞓覺|睡覺|幾時瞓|作息|日常|平時.*做|一日.*點過/],
+["watch",/懷錶|遺物|隻錶|手錶|錶/],
+["will",/遺囑|遺產|財產|留給|留俾|分給|點分|點處理/],
+["retire",/退休|傳給|傳俾|交給誰|交俾邊個|接班|繼承|接手|傳承/],
+["customers",/客人|熟客|街坊|食客|老顧客/],
+["shop",/茶樓|舖|生意|賣|這家店|間店|店鋪|舖頭/],
+["debt_soul",/欠債|債務|借錢|還錢|賭債|爭人錢|欠人|追債|債主|錢/],
+["backdoor_soul",/後門|後巷|鑰匙|鎖匙|邊道門|哪扇門/],
+["medicine_soul",/藥|心臟|身體|病|血壓|醫生|醫院/],
+["food_soul",/蓮蓉|點心|愛吃|鍾意食|喜歡吃|喜好|供品|包點|肚餓|餓唔餓/],
+["past",/以前|從前|小時候|年輕|回憶|後生|細個|當年|創業|開店嗰陣/],
+["thanks",/謝謝|多謝|感激|辛苦你|唔該/],
+["afterlife",/這裡是哪|邊度|哪裡|天堂|地府|投胎|來世|走唔走|離開|死後|死咗之後|另一個世界|去邊度|去哪裡/],
+["identity_soul",/你是誰|你叫什麼|你叫咩名|名字|你係邊個/],
+];
+// 每話題答案陣列：第 1 段係主碎片，第 2 段講深一層，第 3 段淡出回響。
+// 真相層不變：唔記得死亡一刻、答唔出兇手名，只記得感官與牽掛。
+let SOUL_ANSWERS = {
+greeting:["……聽到。好久沒人跟我說話了。","你把香點得很穩。坐吧，陪我一陣。"],
+goodbye:["……多謝你送我。茶樓的燈，幫我看著。","走啦。子軒那邊，替我說一聲：不要怪自己。"],
+howareyou:["冷。好冷。香煙到的地方，暖一點。","不痛了。就是……好像還在等那杯茶涼。"],
+son:["子軒……他想賣店，我罵過他。其實……他只是怕。叫他不要怪自己。",
+"他小時候坐在櫃檯邊做功課，蓮蓉包要掰開一半給我。長大了，話反而少了。",
+"子軒……不要賣店。不是店，是……不要讓人欺負你。"],
+partner:["志強……幾十年的兄弟。他最近……很愁，總是躲著我。",
+"我們十幾歲就一起打拚。他有事瞞我，我看得出，只是不想拆穿。",
+"志強啊……欠的，不只是錢。"],
+worker:["阿輝跟了我大半生……茶樓的每張桌子，他都擦過。",
+"還欠阿輝兩個月薪水……帳簿裡有寫。不要讓他白做。",
+"阿輝的手沖茶，客人一喝就知。替我謝謝他。"],
+family:["我老婆走得早……她說我這輩子，只懂守著這家店。",
+"她在的時候，櫃檯後面總有一碗湯。後來，只剩茶了。"],
+lastperson:["有人來過……坐在我對面。臉，看不清，燈太暗。",
+"他說話的聲音很熟。熟到……我沒有防備。"],
+lastnight:["那晚打烊後……有人來過。茶是苦的，燈……好暗。",
+"阿輝走後，我一個人坐著。門響過，收銀機也響過。",
+"再之後……就好靜。靜到聽見自己的心跳，越來越慢。"],
+sight:["燈光一格一格暗下去。茶桌對面，有個影子晃過。",
+"最後看見的，是杯裡的茶，倒映著天花板的燈。晃啊晃。"],
+smell:["茶香裡面，混了一陣不屬於茶樓的味道。藥味……不像我的藥。",
+"還有蓮蓉包的香。供桌上那個，是新鮮的，我聞到了。"],
+taste:["……苦。那杯茶，好苦，不是平時那種苦。舌頭……發麻。",
+"我喝了大半輩子茶。那一口，苦得不對路。想吐，已經來不及。",
+"苦……到現在還在舌尖。不要再讓人喝那樣的茶。"],
+sound:["收銀機……叮一聲。然後，好安靜。",
+"還有椅子拖過地面的聲音。有人坐下，又站起來，走了。",
+"最後的聲音，是自己的呼吸。一下，兩下……停了。"],
+nickname:["有人叫我……「阿福」。好久沒有人這樣叫我了……是小時候的叫法。",
+"叫我阿福的，只有小時候一起長大的人。那晚……他就坐在對面。",
+"阿福……這個名字，跟著我一輩子。叫的人，心裡有愧。"],
+feeling:["胸口好悶……好像被東西壓住。想叫人，叫不出聲。",
+"手腳不聽使喚。茶杯倒了，我扶不住。心跳得好亂。",
+"不痛。是悶，是沉。好像整個人往水裡沉。"],
+fear:["不怕死……怕這家店，沒人記得。",
+"怕子軒一個人撐不住。怕他被人騙，怕他怪自己一輩子。"],
+forgive:["怪……怪什麼呢。幾十年的兄弟，走到這一步，我也有份。",
+"原諒說不上。只希望他自己，過得了自己那一關。"],
+wish:["這家店……不要賣。子軒……叫他不要怪自己。",
+"阿輝的薪水要找清。茶樓的招牌，不要拆。客人回來，要有茶喝。",
+"就這些了。說完，心裡輕了一點。"],
+who:["我不記得……那一刻，一片黑暗。不要逼我……",
+"只記得聲音很熟，茶很苦。名字……名字在黑暗裡，撈不到。",
+"你們查吧。活人的事，活人自己交代。"],
+timeline:["打烊九點多。阿輝先走，我喝完那杯茶才走，幾十年都這樣。",
+"早上五點開爐，蒸籠一開，整條街都香。那是我最喜歡的時辰。"],
+watch:["那隻懷錶跟了我四十年，停在……我也不知道幾點。時間對我，已經不走了。",
+"錶是我老婆送的。不要賣，留給子軒。"],
+will:["沒有遺囑。店是我的命，命怎麼分……子軒和志強，自己談。",
+"帳簿裡寫得清清楚楚，誰欠誰，一筆一筆。看帳簿，不要看人心。"],
+retire:["想過傳給子軒。他不要，我也不勉強。茶樓要有人心甘情願守。",
+"志強守了半生，他比我更捨不得這家店。唉，捨不得，又……"],
+customers:["熟客都老了。靠窗那位伯伯，每日一盅兩件，坐足四十年。",
+"客人記得茶樓的味道，茶樓就還在。不要讓他們失望。"],
+shop:["這家茶樓是我一生的心血……有人想讓它消失。",
+"推車賣茶賣了十年，才攢下這間舖。一磚一瓦，都是汗。",
+"店可以舊，不可以賣。賣了，就什麼都沒了。"],
+debt_soul:["錢……有人為了錢，連兄弟都不要了。",
+"帳簿裡的數，我看過。我不說，是想給他留一點臉。",
+"欠債的人心虛，債主心狠。中間那個，是我。"],
+backdoor_soul:["後門的鑰匙……只有我們幾個人有。",
+"那晚後門響過。我以為是風……現在想，不是風。"],
+medicine_soul:["我的心臟不好……一直吃藥。那晚，特別悶。",
+"醫生叫我戒茶，我不聽。茶是命，藥是命，兩樣都戒不了。"],
+food_soul:["蓮蓉包……新鮮出爐的，最好。供桌上那個，我聞到了。",
+"要趁熱，掰開，蓮蓉流出來。涼了，就不是那回事了。"],
+past:["年輕時，我推著車賣茶……一杯一杯，攢下這家店。",
+"志強那時幫我推車，阿輝幫我洗杯。三個人，一條街，捱過來了。",
+"最窮的時候，一碗雲吞麵三個人分。現在……唉。"],
+thanks:["……謝謝你，肯聽一個死人說話。","你不怕我，我已經很感激。香燒完，就送我走吧。"],
+afterlife:["這裡好冷……香燒完，我就要走了。不要留我太久。",
+"前面有光。老婆在那邊等我……她說湯還熱著。"],
+identity_soul:["我是陳福生……這家茶樓的老闆。","陳福生。推車賣茶出身，守了這家店一輩子。"],
+};
+// 問盡同一話題時的淡出反應（不燒香）；聽唔明時的輪換反應（不燒香，附方向提示）
+let SOUL_FADE = [
+"……就這些了。那段記憶，香煙裡只剩這麼多。",
+"再問下去，只剩回音。換一件事問我吧。",
+"……我說過了。死人的記性，就這麼一點。",
+];
+let SOUL_VAGUE = [
+"……聽不清楚。好冷……",
+"香煙散了散。他好像沒聽懂，望著茶桌出神。",
+"……嗯？聲音傳到這邊，已經碎了。",
+"他搖了搖頭，手指在桌面上慢慢敲，像在想別的事。",
+];
+let SEARCHES = [
+{id:"office",label:"搜辦公室（2點）",cost:2,run(){
+addEvidence("ledger","欠債賬簿：羅志強私人欠債，數目不小，茶樓帳戶有不明支出。");
+addEvidence("watch","死者遺物：舊懷錶，停在晚上十點零七分。");
+gainPrep("relic","遺物（舊懷錶）");
+gainPrep("birth","生辰八字（辦公室文件）");
+say("助手","辦公室有賬簿、懷錶，還有老闆的出生文件。");}},
+{id:"scene",label:"查現場茶桌（1點）",cost:1,run(){
+addEvidence("cup","現場茶杯：杯底有沉澱，不像茶葉渣。");
+say("助手","這杯茶有古怪，拿去化驗才知道。");}},
+{id:"lab",label:"化驗茶杯（2點）",cost:2,need:"cup",needMsg:"要先取得茶杯證物才能化驗。",run(){
+addEvidence("lab","化驗結果：茶裡有不屬於茶葉的藥物成分，足以令心臟病患者出事。");
+say("助手","化驗出來了——這杯茶被人下過藥。");}},
+{id:"alley",label:"查後巷監視器（1點）",cost:1,run(){
+addEvidence("cctv","後巷監視器：晚上九點五十分，一個身影從後門進入茶樓，身形像羅志強。");
+say("助手","有人那晚從後門回過茶樓。");}},
+{id:"backroom",label:"去後房踩點（1點）",cost:1,run(){
+gainPrep("place","招魂地點（茶樓後房）");
+addEvidence("cap","後房地上有個藥瓶蓋，不屬於茶樓任何藥物。");
+say("助手","後房安靜，適合開壇。地上還有個藥瓶蓋。");}},
+{id:"sonroom",label:"查子軒房間（2點）",cost:2,run(){
+addEvidence("iou","子軒的賭債借據：數目不小，債主催得很緊。");
+say("助手","子軒欠賭債，難怪急著賣店。");}},
+{id:"kitchen",label:"查廚房（1點）",cost:1,run(){
+sys("廚房有蓮蓉包材料，輝叔說老闆生前最喜歡。");
+knowFood();}},
+];
+let PREP = {birth:"死者生辰八字",relic:"死者遺物",offering:"供品（須先知道死者喜好）",place:"招魂地點踩點"};
+let HINTS = [
+"助手：先查清楚三人的去向和金錢關係，招魂之前準備要齊全。",
+"助手：死者喜好問輝叔；遺物和八字在辦公室；後房適合開壇。",
+"助手：誰會叫死者「阿福」？後巷監視器拍到誰？兩者對照一下。",
+];
+
+
+// ===== 第一關《第七夜的茶》案件定義（新手關）=====
+// 引擎/UI 只讀 CASE 物件；第二關見 data-case2.js。真相層全部喺案件數據。
+const CASE_TEA = {
+id:"tea", title:"《第七夜的茶》", level:"第一關",
+subtitle:"第一關《第七夜的茶》· 白天查活人，夜晚問死者 · 純本地運行，無需登入",
+actionPoints:14, soulName:"陳福生（魂）",
+suspects:SUSPECTS, topics:TOPICS, soulTopics:SOUL_TOPICS, soulAnswers:SOUL_ANSWERS,
+soulFade:SOUL_FADE, soulVague:SOUL_VAGUE, searches:SEARCHES, prep:PREP, hints:HINTS,
+coldOpen:"23:58，茶樓後房。翻倒的茶杯邊，一縷殘響未散：「……好苦……不要賣……」煙霧隨即潰散——這不是正式招魂，只是殘響，不構成證據。",
+intro:[
+"殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。",
+"茶樓老闆陳福生，68歲，今早被伙計發現死在店裡，表面像是心臟病發。嫌疑人三名：合夥人羅志強、兒子陳子軒、老伙計輝叔。白天查活人，夜晚……你說可以招魂。記住，準備未齊全不要亂開壇。"],
+startSys:"行動點 14。盤問、搜證、準備供品都要使用。指控最多 2 次。",
+askPlaceholder:"自由輸入問題…例如：你當晚去了哪裡？有沒有回過茶樓？",
+soulPlaceholder:"自由問死者…例如：那晚你聞到了什麼？你有什麼話想對子軒說？",
+chips:{
+partner:["你當晚去了哪裡？","生意和金錢方面如何？","你如何稱呼老闆？"],
+son:["你當晚去了哪裡？","為什麼想賣店？","爸爸的生辰是什麼時候？","爸爸喜歡吃什麼？"],
+worker:["你幾點打烊？","老闆喜歡吃什麼點心？","誰會叫老闆的乳名？","老闆那晚臉色如何？"]},
+bubbles:["當晚去了哪裡？","金錢債務如何？","為什麼想賣店？","誰會叫老闆乳名？","老闆的生辰是什麼時候？","老闆喜歡吃什麼點心？"],
+soulChipShow:4, // 第一關新手引導：問魂顯示 4 條建議，問完自動補位
+soulChips:[
+["那杯茶是什麼味道？","taste"],["你聽到了什麼聲音？","sound"],
+["誰叫你阿福？","nickname"],["你有什麼心願？","wish"],
+["那晚最後見到誰？","lastperson"],["你聞到了什麼？","smell"],
+["你看見了什麼？","sight"],["子軒這孩子怎樣？","son"],
+["志強最近怎樣？","partner"],["輝叔跟了你多久？","worker"],
+["你年輕時是怎樣捱過來的？","past"],["茶樓的熟客還好嗎？","customers"],
+["你怪不怪害你的人？","forgive"],["那隻懷錶有什麼故事？","watch"],
+["店打算傳給誰？","retire"],["你害怕嗎？","fear"],
+["死後那邊是怎樣的？","afterlife"],["你還有什麼放不下？","wish"]],
+soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（味道、聲音、氣味）、身邊的人（子軒、志強、輝叔）和放不下的心願——換個方向問，或點選建議問題。",
+ritualMsgs:["擺好三炷清香，香煙筆直。","硃砂寫下死者八字。","搖鈴唸請魂咒，鈴聲在後房迴盪。"],
+summonText:"子時。香煙筆直上升，後房溫度降了下來。一個身影坐在茶桌邊，好像還在等那杯茶。",
+soulGreeting:"……誰？這家店……打烊了嗎？",
+confronts:{
+"partner:cctv":"羅志強臉色一變：「……我是回去過。我怕被人知道我欠債，想拿走賬簿，誰知福生已經……我沒有殺他！」",
+"partner:frag_nickname":"羅志強呆住：「阿福……他聽到我叫他？那晚我是在場，我和他談判，他不肯幫我還債……」",
+"partner:ledger":"羅志強低頭：「我欠債是真的，福生知道，他說不會再幫我。」",
+"son:iou":"陳子軒崩潰：「我欠賭債，才急著賣店。但我沒有殺爸爸，我那晚真的沒有回茶樓！」"},
+methods:[["poison","在茶中下藥"],["natural","心臟病發，自然死亡"],["push","推跌撞傷致死"],["food","食物中毒（意外）"]],
+culprit:"partner", correctHow:"poison", iron:["lab","cctv","frag_nickname"], fake:[],
+winText:"<b>指控成立。</b>羅志強因欠債和賣店爭執，那晚從後門回茶樓，在陳福生的茶中下藥，再假裝沒有回來。證據鏈對得上，謊言也拆穿了。",
+loseText:"<b>懸案。</b>兩次指控都錯，案件擱置。夜晚經過茶樓，還聞到淡淡茶香。",
+// 結局台詞分兩條路線：招魂通關死者親口交代；不招魂通關只有活人對話，
+// 死者心願無人能答。格式：[說話者, 台詞]，說話者空字串＝旁白。
+endingNoSoul:[
+["","你始終沒有點香。案子全靠活人的口供與證物破了——羅志強被帶走時，回頭望了茶樓一眼。"],
+["羅志強","……阿福，對不起。"],
+["","沒有人回答他。"],
+["陳子軒","爸爸最後想說什麼，你知道嗎？他怪不怪我？茶樓……還賣不賣？"],
+["你","我不知道。死者沒有開口，我不能替他編。"],
+["輝叔","老闆那杯茶……唉。明日照常開門吧，客人還等著。"],
+["","茶樓賣不賣，子軒怪不怪自己，沒有人能替陳福生回答。後房那盞燈，你一直沒有去點。有些話，終究留在了黑暗裡。"]],
+endingText:[
+["","定案當晚，你再點三炷香。這一次，不為查案，只為送行。"],
+["陳福生（魂）","……茶樓，不要賣。子軒，不要怪自己。阿輝的薪水，要找清。"],
+["你","都聽到了。我會替你轉告。"],
+["陳福生（魂）","志強那邊……叫他自己過自己那一關。幾十年兄弟，我不恨了。"],
+["","你點起一盞河燈，放上新鮮蓮蓉包。身影對你點一點頭，慢慢散去。蓮蓉包還熱著。"],
+["陳子軒","爸爸真的這樣說？……那我不賣了。這家店，我守。"]],
+gradeThresholds:[22,16,10],
+canBuyOffering(){ return S.knowFood; },
+offeringLabel(){ return "供品（新鮮蓮蓉包）"; },
+offeringWrong(){ return false; },
+askHook(who,t){
+if(t==="birth"&&who==="son") gainPrep("birth","生辰八字（子軒提供的）");
+if(t==="food") knowFood(); // 三人答案都講明蓮蓉包，問邊個都算知喜好
+if(t==="nickname"&&(who==="partner"||who==="worker")) note("只有羅志強會叫死者「阿福」。"); // 子軒唔知乳名，唔記錄
+if(t==="alibi") note(SUSPECTS[who].name+"聲稱："+(SUSPECTS[who].answers.alibi||""));
+},
+soulHook(t){
+if(t==="nickname") addEvidence("frag_nickname","魂魄碎片：有人叫死者「阿福」，是小時候的叫法。");
+if(t==="taste") addEvidence("frag_taste","魂魄碎片：那杯茶異常苦，舌頭發麻。");
+if(t==="sound") note("魂魄記得收銀機聲，之後一片安靜。");
+if(t==="wish") note("死者心願：茶樓不要賣，叫子軒不要怪自己。");
+},
+filterTopics(text,out,table){
+if(table===TOPICS&&out.includes("person_victim")&&
+out.some(id=>id.startsWith("person_")&&id!=="person_victim")&&
+/(死者|陳福生|福生|老闆)的?(兒子|仔|合夥人|拍檔|伙計|夥計)/.test(text))
+return out.filter(id=>id!=="person_victim");
+if(table===TOPICS&&out.includes("relationship")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===TOPICS&&out.includes("identity")&&out.includes("nickname")&&/稱呼你/.test(text))
+return out.filter(id=>id!=="nickname");
+if(table===TOPICS&&out.includes("birth")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===TOPICS&&out.includes("food")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===TOPICS&&out.includes("nickname")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===TOPICS&&out.includes("nickname")&&out.includes("identity")&&!/你叫|稱呼你|你係邊個|你是誰/.test(text))
+return out.filter(id=>id!=="identity");
+if(table===TOPICS&&out.includes("deathopinion")&&out.includes("alibi")&&/什麼時候死|幾時死|死了多久|死咗幾耐/.test(text))
+return out.filter(id=>id!=="alibi");
+if(table===TOPICS&&out.includes("challenge")&&out.includes("suspectopinion")&&/邊個講(緊)?大話|誰說謊/.test(text))
+return out.filter(id=>id!=="challenge");
+if(table===SOUL_TOPICS&&out.includes("greeting")&&out.includes("sound")&&/聽到我|聽唔聽到我/.test(text))
+return out.filter(id=>id!=="sound");
+if(table===SOUL_TOPICS&&out.includes("smell")&&out.includes("taste")&&/聞/.test(text))
+return out.filter(id=>id!=="taste");
+if(table===SOUL_TOPICS&&out.includes("howareyou")&&
+out.some(id=>["son","partner","worker","family"].includes(id))&&
+!/你還好|你好嗎|你點|你冷|你凍|你累|你攰|你舒/.test(text))
+return out.filter(id=>id!=="howareyou");
+return out;
+},
+};
+
+
+/* ===== src/data-case2.js ===== */
+// 《子時問米》v0.7.0 — data-case2.js 第二關《渡輪霧》案件數據
+// 設計：DESIGN-case2.md（Kanon 已批准）。難度嚟自證據前置、假證據、
+// 嫌疑人講大話、供品喜好兩人拼湊、遺物喺兇手工具箱、行動點 12。
+// 公平閘門：純日間證據鏈 A（化驗）或 B（時間線）任一條可破案；
+// 假證據酒樽有兩處破綻（指紋、樽口痕跡）；大話有兩處可拆穿（閘機、潮汐）；
+// 供品買錯只減碎片，第二晚可補買；魂魄關鍵碎片「師父」第二晚先完整。
+const FERRY_SUSPECTS = {
+keung:{name:"阿強（輪機員）", mood:0,
+answers:{
+alibi:"我九點就落船返屋企了。船一靠岸我便走，之後的事我什麼都不知道。",
+money:"我人工不高，但夠用。師父從不拖糧。",
+relationship:"他是我師父，我跟他學了十年船。他嚴是嚴了點，但待我不薄。",
+identity:"我是阿強，渡輪輪機員，何船長的徒弟。",
+person_keung:"我就是阿強，輪機員。",
+person_jan:"阿珍是售票員，在碼頭做了很多年。她和師父為了錢吵過幾次。",
+person_bak:"老伯是常客，幾乎每天坐最後一班船，眼神不太好。",
+person_victim:"何海生是我師父，61歲，跑這條航線三十年了。",
+lastseen:"我最後見師父是靠岸前，他在駕駛艙，我在機房。九點落船後就沒見過他。",
+deathopinion:"霧那麼大，師父年紀也大了……可能是他一時失神，擦到礁石。唉。",
+suspectopinion:"誰可疑？阿珍和師父有金錢糾紛，吵得很兇。老伯說見到師父飲酒，你們問他。",
+backdoor:"駕駛艙鑰匙只有師父和阿珍有，我進不去。",
+medicine:"師父身體硬朗，不用吃藥。鎮靜藥？我機房沒有那種東西。",
+health:"師父身體很好，六十幾歲還自己搬纜繩。",
+bottle:"酒樽？師父不飲酒的……可能他那晚破例吧，霧大，喝一口壯膽。",
+kettle:"熱水壺是師父的，他每晚泡一壺熱水帶上船。誰碰過？我沒有。",
+gate:"閘機紀錄？我九點出閘，你們查吧。管理員的密碼我不知道。",
+labref:"化驗所？我不認識這種地方。碼頭附近哪有化驗所。",
+tide:"潮汐表貼在碼頭牆上，你們自己看。我不懂那些。",
+compass:"舊羅盤？師父的寶貝，他一直帶在身上。怎麼會在我工具箱……我不知道。",
+birth:"師父生辰？我只知道他屬龍，日子要問阿珍，她管人事檔案。",
+food:"師父吃東西很隨便，有什麼吃什麼，我沒留意。",
+mastercall:"我叫他師父，十年了。船上只有我這樣叫他。",
+smuggling:"私運貨物？沒有這種事。船上載的都是登記過的貨。",
+witness:"老伯說見到師父飲酒？他眼神不好，看錯也不奇怪。"
+},
+challenge:"我沒有說謊！我九點就走了，你們去查閘機！",
+evasive:"這些事……和師父的死無關吧。",
+off:["你問這些無關的事做什麼？","我還要修引擎，沒時間。","查案就查案，不要亂問。"]},
+jan:{name:"阿珍（售票員）", mood:0,
+answers:{
+alibi:"我售票到最後一班船開出，九點半關閘回家。碼頭有紀錄。",
+money:"我和船長是有金錢糾紛——他借了我一筆錢，說好上月還，一直拖。我是生氣，但不會害他。",
+relationship:"共事二十年了。他脾氣硬，借錢不還，我和他吵過幾次，就這樣。",
+identity:"我是阿珍，碼頭售票員，做了二十年。",
+person_keung:"阿強是船長徒弟，跟了十年。最近他神神秘秘，機房不讓人進。",
+person_jan:"我就是阿珍，售票員。",
+person_bak:"老伯是常客，每天坐最後一班船回島上，眼神差但記性好。",
+person_victim:"何海生是船長，61歲，跑這條線三十年，脾氣硬，人不壞。",
+lastseen:"我最後見船長是開船前，他上駕駛艙，叫我關閘。之後沒見過。",
+deathopinion:"船長從不飲酒，駕駛艙那支酒樽很奇怪。他怎麼會醉酒駕駛？",
+suspectopinion:"誰可疑我不敢亂說。但阿強那晚走得很急，平時他會留下來檢查引擎。",
+backdoor:"駕駛艙鑰匙我有一條，船長一條。你要查駕駛艙？鑰匙給你，查完還我。",
+medicine:"船長不用吃藥，身體比我還好。鎮靜藥這種東西，碼頭藥房才有。",
+health:"船長身體硬朗，六十幾歲，耳聰目明。",
+bottle:"那支酒樽不是船長的。他滴酒不沾，二十年沒見他喝過一口。",
+kettle:"熱水壺是船長的，每晚他自己灌滿熱水帶上船，誰都不讓碰。",
+gate:"閘機密碼只有管理員知道。管理員在哪？老伯每天和他下棋，他知道。",
+labref:"化驗所？碼頭後街有一間肯夜晚收件的，我以前送過水樣去。你拿證物去，他們肯驗。",
+tide:"潮汐表在碼頭牆上。最後一班船幾點靠岸，看表就知道。",
+compass:"舊羅盤是船長的遺物，他從不離身。現在在哪？我不知道。",
+birth:"船長生辰在人事檔案裡……他的證件在駕駛艙抽屜，鑰匙給你，自己去看。",
+food:"船長最喜歡喝粥，熱騰騰的粥，他說暖胃。粥裡配什麼？我就不清楚了。",
+mastercall:"只有阿強叫船長「師父」。我們都叫他船長。",
+smuggling:"私運？最近船上多了些沒登記的箱子，我問過船長，他臉色很難看，說他會處理。",
+witness:"老伯說見到船長飲酒？他眼神那麼差，隔著霧看錯人也不奇怪。"
+},
+challenge:"我說的都是真的。借錢的事我認，害人的事我沒做。",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["你是不是覺得是我做的？","售票窗口還有人等著。","……隨便你問。"]},
+bak:{name:"老伯（常客乘客）", mood:0,
+answers:{
+alibi:"我坐最後一班船回島，靠岸後在碼頭坐了一陣才走。人老了，腿腳慢。",
+money:"錢？我退休金夠用。阿珍和船長為錢吵過，我聽見過。",
+relationship:"我和船長認識三十年，他每次都留靠窗的位子給我。",
+identity:"我是老伯，每天坐這班船回島上，坐了三十年。",
+person_keung:"阿強是船長徒弟。最近他見到我總是躲，好像怕我看見什麼。",
+person_jan:"阿珍售票二十年，嘴硬心軟。她和船長吵錢的事，碼頭人人都知。",
+person_bak:"我就是老伯，常客。",
+person_victim:"何海生是船長，好人。霧再大，他都把我們平安送到。",
+lastseen:"我最後見船長是靠岸前，他在駕駛艙揮手叫我們坐穩。",
+deathopinion:"他們說船長醉酒駕駛……我好像見到他拿著酒樽。但霧那麼大，我也不敢肯定。",
+suspectopinion:"誰可疑我不敢亂說。只是阿強那晚的樣子，和平時不一樣。",
+backdoor:"駕駛艙鑰匙？船長和阿珍有，我一個乘客哪有。",
+medicine:"船長身體好，不吃藥。倒是我，要吃血壓藥。",
+health:"船長身體硬朗，搬纜繩比年輕人還快。",
+bottle:"酒樽……我見到有人拿著酒樽進駕駛艙，霧裡看不清臉，我以為是船長自己。",
+kettle:"熱水壺是船長的，他每晚帶上船，說喝熱水暖身。",
+gate:"管理員？他每天在碼頭小屋和我下棋，你去小屋找他，就說老伯叫你去的。閘機的事，他最清楚。",
+labref:"化驗所？我這把年紀，哪認識化驗所。問阿珍吧，她門路多。",
+tide:"潮汐我最熟。最後一班船九點一刻才靠岸，潮退之前船進不了港。誰說九點落船，誰就在說謊。",
+compass:"舊羅盤是船長的寶貝，跑船三十年都帶著。他說羅盤在，心就定。",
+birth:"船長生辰？他比我小幾歲，屬龍。具體日子，他的證件在駕駛艙吧。",
+food:"船長最愛鹹魚，鹹魚送飯他能吃三大碗。配什麼吃？我就不清楚了。",
+mastercall:"只有阿強叫他師父。我們老街坊都叫他海生。",
+smuggling:"私運貨物？最近船尾常有沒登記的箱子，船長為這事發過火。",
+witness:"我見到有人拿酒樽進駕駛艙……時間是靠岸之後。那時船長應該已經……唉，我眼神不好。"
+},
+challenge:"我這把年紀，說謊圖什麼？看錯是可能，說謊不會。",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["年輕人，問話要有禮貌。","我老了，記性不好，不要捉弄我。","唉……"]},
+};
+const FERRY_TOPICS = [
+["challenge",/講大話|說謊|唔信|不信|老實講|老實交代|扮嘢|報警|心虛|手震|講真話|坦白|你殺|殺咗|殺人|是不是你做|係咪你做|你做嘅/],
+["person_keung",/阿強|輪機員|徒弟/],
+["person_jan",/阿珍|售票員|售票/],
+["person_bak",/老伯|常客|乘客伯伯/],
+["person_victim",/何海生|海生|死者|船長是誰|船長是怎樣|船長.*怎樣的人|對船長.*(了解|認識|看法|印象)|了解船長|認識船長/],
+["identity",/你是誰|你係邊個|係邊個|乜水|你叫什麼|叫咩名|名字|身份|報上名|稱呼你|職位|幾多歲|幾歲|做.*幾耐/],
+["lastseen",/最後.*見|上次見|對上一次|幾時見|什麼時候見|最後.*講|最後.*傾|碰面|傾偈/],
+["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|毒死|落毒|下毒|有毒|冇毒|中毒|俾人害|被人害|點樣冇咗|死了多久|死咗幾耐|什麼時候死|幾時死|撞礁|醉酒駕駛/],
+["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話/],
+["bottle",/酒樽|酒瓶|支酒|飲酒|喝酒|醉酒|酒味|邊個放.*酒|誰放.*酒/],
+["kettle",/熱水壺|水壺|壺|熱水|飲水|喝水/],
+["gate",/閘機|密碼|管理員|出閘|入閘|閘口/],
+["labref",/化驗所|化驗|驗毒|檢驗/],
+["tide",/潮汐|潮退|潮漲|水位|靠岸時間|幾點靠岸|航程|礁石/],
+["compass",/羅盤|遺物|工具箱/],
+["smuggling",/私運|走私|貨物|箱子|冇登記|沒登記|未登記/],
+["witness",/目擊|見到.*(飲|酒|樽|入|進)|看到.*(飲|酒|樽|入|進)|親眼/],
+["backdoor",/駕駛艙.*鑰匙|鑰匙|鎖匙|邊個有.*匙|誰有.*鑰匙/],
+["medicine",/藥|鎮靜|安眠/],
+["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|落船|上船|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼/],
+["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
+["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
+["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|證件/],
+["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|拜.*用|最愛|祭拜|啱食|喜好|嗜好|興趣|鹹魚|粥/],
+["mastercall",/師父|點叫|怎麼叫|怎麼稱呼|如何稱呼|稱呼|外號|嗌佢|佢叫|他叫/],
+];
+const FERRY_SOUL_TOPICS = [
+["greeting",/你好(?![嗎吗])|在嗎|喺唔喺度|聽到我|聽唔聽到我|喂|何船長|船長先生|記唔記得我|記得我嗎/],
+["goodbye",/再見|安息|一路好走|保重|好好休息|瞓個好覺/],
+["howareyou",/還好嗎|你好嗎|你點呀|你點啊|你而家點|你現在怎樣|你而家點樣|你好唔好|舒唔舒服|冷唔冷|凍唔凍|累唔累|攰唔攰/],
+["keung",/阿強|徒弟|輪機員/],
+["jan",/阿珍|售票員/],
+["bak",/老伯|常客|乘客/],
+["family",/家人|老婆|妻子|太太|媽媽|母親|爸爸|父親|屋企人|仔女|兒子|女兒/],
+["lastperson",/最後.*(見|見到|嚟|來)|見到.*(誰|邊個)|誰來過|邊個嚟過|有人來過|有人嚟過|邊個入嚟|誰進來|邊個喺度|誰在場|邊個嚟搵|誰來找|嚟搵你|來找你|有冇人嚟|邊個搵你/],
+["lastnight",/那晚|嗰晚|當晚|最後一晚|死嗰晚|出事.*晚|臨死前|死之前|發生咩事|發生什麼事|發生了什麼/],
+["sight",/看見|見到|睇到|人影|身影|燈光|光線|眼前|畫面|霧|燈塔|礁石/],
+["smell",/聞到|聞唔聞|氣味|香味|香氣|臭味|陣味|咩味.*聞|海水味|柴油/],
+["taste",/脷|味道|苦|熱水|水壺|喝|飲|舌|入口|吞|水.*苦/],
+["sound",/靜|聲|聽到|聽見|聲音|響|動靜|腳步|引擎|汽笛|船笛/],
+["master",/叫你|稱呼|師父|誰叫|邊個叫/],
+["feeling",/感受|疼痛|痛|辛苦|死亡|死前|胸口|心口|胸|頭暈|暈|呼吸|喘|唞唔到氣|發麻|手腳|眼瞓|睏|睡意/],
+["fear",/害怕|驚唔驚|恐懼|怕唔怕|怕不怕|怕嗎|驚嗎/],
+["forgive",/原諒|怪唔怪|怪不怪|怪他|怪佢|恨唔恨|恨不恨|恨他|嬲唔嬲|生氣嗎|怨恨|嬲邊個|嬲過/],
+["wish",/交代|心願|遺憾|放不下|放唔低|牽掛|想說|想講|未了|遺言|有咩想講|想同.*講/],
+["who",/搞鬼|背後|兇手|誰殺|誰害|邊個殺|邊個害|落手|入過嚟|邊個做|誰做的|下藥|落藥|邊個落/],
+["timeline",/幾點|班次|開船|靠岸|收工|作息|日常|平時.*做|一日.*點過|潮汐/],
+["compass_soul",/羅盤|遺物/],
+["will",/遺囑|遺產|財產|留給|留俾|分給|點分|點處理/],
+["retire",/退休|傳給|傳俾|交給誰|交俾邊個|接班|繼承|接手|傳承/],
+["passengers",/乘客|街坊|島民|熟客/],
+["ferry",/渡輪|這條船|隻船|航線|碼頭/],
+["smuggling_soul",/私運|走私|貨物|箱子|舉報/],
+["medicine_soul",/藥|心臟|身體|病|血壓|醫生|醫院|鎮靜/],
+["food_soul",/鹹魚|粥|愛吃|鍾意食|喜歡吃|喜好|供品|肚餓|餓唔餓/],
+["past",/以前|從前|小時候|年輕|回憶|後生|細個|當年|跑船嗰陣/],
+["thanks",/謝謝|多謝|感激|辛苦你|唔該/],
+["afterlife",/這裡是哪|邊度|哪裡|天堂|地府|投胎|來世|走唔走|離開|死後|死咗之後|另一個世界|去邊度|去哪裡/],
+["identity_soul",/你是誰|你叫什麼|你叫咩名|名字|你係邊個/],
+];
+const FERRY_SOUL_ANSWERS = {
+greeting:["……聽到。霧好大，你的聲音從燈塔那邊傳過來。","香煙在海風裡還能直上……你用心了。坐吧。"],
+goodbye:["……多謝你送我。最後一班船，替我看著它靠岸。","走啦。島上的街坊，替我說一聲：船長先走一步。"],
+howareyou:["冷。海風吹得魂都散。香煙到的地方，暖一點。","不痛了。就是……好像還在等船靠岸。"],
+keung:["阿強……我教了他十年。他最近……不敢看我的眼睛。",
+"我發現船尾的箱子，問過他。他說會處理，我信了他一次。",
+"阿強啊……師父不怪你走錯路，怪你不肯回頭。"],
+jan:["阿珍嘴硬心軟。借她的錢……我本來打算這個月還的。",
+"她售票二十年，碼頭的風雨她都陪著。替我說聲對不起。"],
+bak:["老伯坐了三十年我的船。靠窗那個位子，替我留給他。",
+"他眼神不好，心卻最清。碼頭的事，他看得比誰都明白。"],
+family:["我老婆走得早……她說我這輩子，只懂守著這條航線。",
+"她在的時候，碼頭小屋總有一碗熱粥。後來，只剩熱水壺了。"],
+lastperson:["有人進過駕駛艙……霧太濃，臉看不清。",
+"他說話的聲音很熟。熟到……我沒有防備。"],
+lastnight:["那晚霧好大……水是苦的，引擎聲慢慢停了，燈塔的光一格一格暗下去。",
+"靠岸前我還在掌舵。眼皮越來越重，怎麼撐都撐不住。",
+"再之後……就好靜。靜到只聽見海浪，一下，一下。"],
+sight:["霧裡只有燈塔的光，轉啊轉。礁石的影子擦過船身。",
+"最後看見的，是羅盤的針，慢慢停下來。"],
+smell:["海水味裡面，混了一陣不屬於海的味道。藥味……我從不吃藥。",
+"還有鹹魚粥的香。供桌上那碗，是熱的，我聞到了。"],
+taste:["……苦。那壺熱水，好苦，不是平時那種苦。舌頭……發麻。",
+"我喝了三十年熱水。那一口，苦得不對路。想吐，已經來不及。",
+"苦……到現在還在舌尖。不要再讓人喝那樣的水。"],
+sound:["引擎聲……慢慢停了。然後，只剩海浪。",
+"還有腳步聲，踩在甲板上，越來越遠。",
+"最後的聲音，是自己的呼吸。一下，兩下……停了。"],
+master:["有人叫我……叫我什麼來著。霧太大了，那個聲音……記不清。",
+"叫我「師父」……只有阿強這樣叫我。那晚，他就站在駕駛艙門口。",
+"師父……這個稱呼，跟了我十年。叫的人，心裡有愧。"],
+feeling:["眼皮好重……好像幾天沒睡。想喊人，喊不出聲。",
+"手腳不聽使喚。舵輪扶不住，船身慢慢偏了。",
+"不痛。是睏，是沉。好像整個人往海裡沉。"],
+fear:["不怕死……怕這條航線，沒人守。",
+"怕島上的街坊，霧夜回不了家。怕阿強，一錯再錯。"],
+forgive:["怪……怪什麼呢。教了他十年，走到這一步，我也有份。",
+"原諒說不上。只希望他自己，過得了自己那一關。"],
+wish:["這條航線……不要停。島上的人，還要回家。",
+"阿珍的錢要還清。老伯的位子要留著。最後一班船，要準時。",
+"就這些了。說完，心裡輕了一點。"],
+who:["我不記得……那一刻，一片大霧。不要逼我……",
+"只記得聲音很熟，水很苦。名字……名字在霧裡，撈不到。",
+"你們查吧。活人的事，活人自己交代。"],
+timeline:["最後一班船九點一刻靠岸，潮退之前進不了港。三十年都這樣。",
+"清晨五點第一班船，島民趕著出市區。那是我最喜歡的時辰。"],
+compass_soul:["那隻舊羅盤跟了我三十年，針停在……我也不知道哪個方向。方向對我，已經不走了。",
+"羅盤是我師父傳給我的。不要賣，留給下一個守航線的人。"],
+will:["沒有遺囑。船是公司的，航線是島民的，我什麼都沒有。",
+"欠阿珍的錢，帳簿裡有寫。看帳簿，不要看人心。"],
+retire:["想過傳給阿強。他手藝夠，心……唉。",
+"守航線的人，要心甘情願。勉強不來。"],
+passengers:["島民都老了。老伯每日坐最後一班，坐足三十年。",
+"乘客記得這條航線，航線就還在。不要讓他們失望。"],
+ferry:["這條航線我跑了三十年……有人想讓它變成私運的路。",
+"霧再大，船都要靠岸。這是船長的規矩。",
+"船可以舊，航線不可以斷。斷了，島上的人就回不了家。"],
+smuggling_soul:["船尾的箱子……我發現了，準備舉報。有人為了錢，連師父都不要了。",
+"我給過他機會，叫他自己去自首。他……沒有。",
+"私運的錢，沾著海水也洗不乾淨。"],
+medicine_soul:["我的身體一向硬朗，不用吃藥。那晚，特別睏。",
+"鎮靜藥……我這輩子沒碰過。那壺水裡，有不屬於我的東西。"],
+food_soul:["鹹魚粥……熱騰騰的，最好。供桌上那碗，我聞到了。",
+"鹹魚要蒸得透，粥要熬得綿。涼了，就不是那回事了。"],
+past:["年輕時，我跟師父跑船……一班一班，捱過三十年。",
+"最窮的時候，一碗鹹魚粥三個人分。現在……唉。",
+"師父說，霧夜掌舵，心要比霧更靜。我記了一輩子。"],
+thanks:["……謝謝你，肯聽一個死人說話。","你不怕我，我已經很感激。香燒完，就送我走吧。"],
+afterlife:["這裡好冷……香燒完，我就要走了。不要留我太久。",
+"前面有光。老婆在那邊等我……她說粥還熱著。"],
+identity_soul:["我是何海生……這條航線的船長。","何海生。跑船三十年，守了這條航線一輩子。"],
+};
+const FERRY_SOUL_FADE = [
+"……就這些了。那段記憶，霧裡只剩這麼多。",
+"再問下去，只剩海浪聲。換一件事問我吧。",
+"……我說過了。死人的記性，就這麼一點。",
+];
+const FERRY_SOUL_VAGUE = [
+"……聽不清楚。霧好大……",
+"香煙被海風吹散了散。他好像沒聽懂，望著海面出神。",
+"……嗯？聲音傳到這邊，已經碎了。",
+"他搖了搖頭，手指在欄杆上慢慢敲，像在想別的事。",
+];
+const FERRY_SEARCHES = [
+{id:"cabin",label:"搜駕駛艙（2點）",cost:2,needFlag:"cabinKey",needMsg:"駕駛艙鎖著，要先向阿珍拿鑰匙。",run(){
+addEvidence("kettle","熱水壺：船長每晚帶上船的熱水壺，壺口有白色粉末殘留。");
+addEvidence("bottle","酒樽：駕駛艙裡的一支酒樽，酒還剩大半。船長滴酒不沾，這支樽很可疑。");
+gainPrep("birth","生辰八字（駕駛艙證件）");
+say("助手","駕駛艙有熱水壺、酒樽，還有船長的證件。酒樽……船長平時不喝酒的。");}},
+{id:"labkettle",label:"化驗熱水壺（2點）",cost:2,need:"kettle",needFlag:"labKnown",needMsg:"要先有熱水壺證物，並知道哪間化驗所肯夜晚收件（問阿珍）。",run(){
+addEvidence("lab","化驗結果：熱水壺裡有鎮靜藥成分，足以令人在霧中航行時失去意識。");
+say("助手","化驗出來了——熱水壺被人落過鎮靜藥。");}},
+{id:"labbottle",label:"化驗酒樽（1點）",cost:1,need:"bottle",needFlag:"labKnown",needMsg:"要先有酒樽證物，並知道哪間化驗所肯夜晚收件（問阿珍）。",run(){
+addEvidence("bottlelab","酒樽化驗：樽口沒有船長飲用過的痕跡，樽身指紋只有阿強一個人——酒樽是有人故意放的。");
+say("助手","酒樽是假證據。有人想製造船長醉酒駕駛的假象。");}},
+{id:"tide",label:"查潮汐表（1點）",cost:1,run(){
+addEvidence("tide","潮汐表：當晚最後一班船 21:15 才靠岸，潮退之前船隻進不了港。聲稱 21:00 已落船的人，說不通。");
+say("助手","潮汐表對不上阿強的口供——21:00 船根本未靠岸。");}},
+{id:"manager",label:"找管理員取密碼（1點）",cost:1,needFlag:"managerKnown",needMsg:"不知道管理員在哪裡。老伯每天和他下棋，問老伯。",run(){
+S.flags.gatePass=true;
+sys("管理員看在老伯份上，給了閘機密碼。現在可以查閘機紀錄。");}},
+{id:"gate",label:"查閘機紀錄（1點）",cost:1,needFlag:"gatePass",needMsg:"閘機要密碼。先找管理員（問老伯他在哪裡）。",run(){
+addEvidence("gate","閘機紀錄：阿強 21:40 才出閘，不是他聲稱的 21:00。");
+say("助手","閘機紀錄拆穿了阿強的去向——他 21:40 還在碼頭。");}},
+{id:"toolbox",label:"搜阿強工具箱（2點）",cost:2,gate(){ return S.prep.relic? "舊羅盤已經拿到，工具箱不用再搜。":null; },run(){
+gainPrep("relic","遺物（舊羅盤）");
+SUSPECTS.keung.mood--;
+note("舊羅盤在阿強工具箱裡找到，阿強對此很不滿。");
+say("助手","舊羅盤在阿強工具箱裡。船長從不離身的遺物，怎麼會在這裡？阿強臉色很難看。");}},
+{id:"lighthouse",label:"去燈塔踩點（1點）",cost:1,run(){
+gainPrep("place","招魂地點（碼頭燈塔下）");
+say("助手","燈塔下背風，適合開壇。不過海風大，霧濃的晚上香火會受影響。");}},
+];
+const FERRY_PREP = {birth:"死者生辰八字",relic:"死者遺物（舊羅盤）",offering:"供品（須先知道死者喜好）",place:"招魂地點踩點（燈塔下）"};
+const FERRY_HINTS = [
+"助手：先查三人的去向。阿強說九點落船——潮汐表和閘機紀錄可以驗證，閘機密碼要問老伯找管理員。",
+"助手：駕駛艙鑰匙在阿珍手上；化驗所也問阿珍。酒樽不要急著當證據，先化驗。供品喜好要問兩個人拼湊。",
+"助手：遺物舊羅盤在阿強工具箱——硬搜可以，或者先拆穿他一次，他會交出來。魂魄的關鍵碎片，第二晚才完整。",
+];
+const CASE_FERRY = {
+id:"ferry", title:"《渡輪霧》", level:"第二關",
+subtitle:"第二關《渡輪霧》· 白天查活人，夜晚問死者 · 純本地運行，無需登入",
+actionPoints:12, soulName:"何海生（魂）",
+suspects:FERRY_SUSPECTS, topics:FERRY_TOPICS, soulTopics:FERRY_SOUL_TOPICS,
+soulAnswers:FERRY_SOUL_ANSWERS, soulFade:FERRY_SOUL_FADE, soulVague:FERRY_SOUL_VAGUE,
+searches:FERRY_SEARCHES, prep:FERRY_PREP, hints:FERRY_HINTS,
+coldOpen:"23:58，碼頭燈塔下。霧裡一縷殘響未散：「……水好苦……引擎聲停了……」海風隨即吹散——這不是正式招魂，只是殘響，不構成證據。",
+intro:[
+"殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。這一關，證據不會自己送上門。",
+"離島渡輪船長何海生，61歲，霧夜最後一班船後被發現死在駕駛艙，表面像是醉酒駕駛擦礁失救。嫌疑人三名：輪機員阿強（死者徒弟）、售票員阿珍、常客乘客老伯。有人在說謊，也有人放了假證據——小心求證。"],
+startSys:"行動點 12，不夠搜遍所有地方，要取捨。盤問、搜證、準備供品都要使用。指控最多 2 次。",
+askPlaceholder:"自由輸入問題…例如：你當晚幾點落船？酒樽是誰放的？",
+soulPlaceholder:"自由問死者…例如：那壺水是什麼味道？誰叫你師父？",
+chips:{
+keung:["你當晚幾點落船？"],
+jan:["你和船長是什麼關係？"],
+bak:["你見到什麼？"]},
+bubbles:["當晚去了哪裡？"],
+// 第二關起減少氣泡：問魂只顯示 2 條，池只留非關鍵起手式，
+// 關鍵碎片（味道／聲音／誰叫師父等）要玩家自己諗、自己打，唔可以撳曬問齊。
+soulChipShow:2,
+soulChips:[
+["你有什麼心願？","wish"],["你年輕時是怎樣捱過來的？","past"],
+["島上的乘客還好嗎？","passengers"],["死後那邊是怎樣的？","afterlife"]],
+soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（味道、聲音、氣味）、身邊的人（阿強、阿珍、老伯）和放不下的心願——換個方向問，或點選建議問題。",
+ritualMsgs:["在燈塔下擺好三炷清香，海風裡香煙勉强筆直。","硃砂寫下死者八字，壓在羅盤之下。","搖鈴唸請魂咒，鈴聲混著海浪聲。"],
+summonText:"子時。香煙在海風裡勉强上升，燈塔的光轉過來時，一個身影站在欄杆邊，望著霧裡的海。",
+soulGreeting:"……霧好大。船……靠岸了嗎？",
+confronts:{
+"keung:gate":"阿強臉色一變：「……我21:40才走又怎樣？我留在機房檢查引擎不行嗎？師父的事和我無關！」",
+"keung:tide":"阿強呆住：「潮汐表……我記錯時間了。我不是故意說謊的……」",
+"keung:lab":"阿強低頭：「鎮靜藥……我不知道。我真的不知道壺裡有藥……」",
+"keung:bottlelab":"阿強手震：「酒樽……是我放的。我怕人查到我頭上，想讓人以為師父醉酒……但藥不是我下的！」",
+"keung:frag_master":"阿強崩潰：「師父……他聽到我叫他？那晚我是在駕駛艙門口……我只是想勸他不要舉報我……」",
+"bak:bottlelab":"老伯瞇起眼：「樽口沒飲過痕跡？那我見到的那個人，就是放樽的人，不是船長。霧裡那身形……像阿強。」",
+"jan:bottlelab":"阿珍冷笑：「我就說船長不飲酒。放樽的人，心裡有鬼。」"},
+methods:[["sedative","在熱水壺落鎮靜藥"],["drunk","醉酒駕駛撞礁"],["push","推落海"],["natural","心臟病發，自然死亡"]],
+culprit:"keung", correctHow:"sedative", iron:["lab","gate","frag_master"], fake:["bottle"],
+fakeMsg:"指控不成立——酒樽這件證據本身有問題。樽口有沒有飲用痕跡、指紋是誰的，先查清楚再說。還剩一次機會。",
+winText:"<b>指控成立。</b>阿強私運貨物被師父發現，怕被舉報，在熱水壺落鎮靜藥，令何海生在霧中失去意識，再放酒樽製造醉酒駕駛假象，去向更說了謊。證據鏈對得上，謊言也拆穿了。",
+loseText:"<b>懸案。</b>兩次指控都錯，案件擱置。霧夜的碼頭，還聽見引擎聲慢慢停下。",
+// 結局台詞分兩條路線：招魂通關死者親口交代；不招魂通關只有活人對話，
+// 死者心願無人能答。格式：[說話者, 台詞]，說話者空字串＝旁白。
+endingNoSoul:[
+["","你始終沒有點香。霧散了，船靠岸了，阿強被帶走——全靠活人的證據，死者一句話都沒有說過。"],
+["阿強","師父……我只是怕他舉報我。我沒想過會這樣。"],
+["","沒有人回答他。只有海浪拍著碼頭。"],
+["阿珍","船長借我的錢還沒還，航線又停不停？他到底想怎樣安排？"],
+["你","我不知道。他沒有開口，我不能替他編。"],
+["老伯","今晚最後一班船……還開嗎？"],
+["","航線停不停，島上的人還回不回得了家，沒有人能替何海生回答。燈塔的光轉了過來，照著空無一人的駕駛艙。"]],
+endingText:[
+["","定案當晚，霧又起。你在碼頭點香，河燈順著潮水漂出去。"],
+["何海生（魂）","航線不要停。島上的人，還要回家。阿珍的錢……替我還清。"],
+["你","都記下了。"],
+["何海生（魂）","阿強……我教了他十年。叫他出來之後，好好做人，不要再碰那些箱子。"],
+["","熱騰騰的鹹魚粥放在欄杆邊。身影望著霧裡的海，慢慢散去。粥還熱著，燈塔的光轉了過來。"],
+["老伯","船長走了？……那我明日，照常坐最後一班船。"]],
+gradeThresholds:[22,17,12],
+canBuyOffering(){ return !!(S.foodParts.porridge||S.foodParts.fish); },
+offeringLabel(){
+if(S.foodParts.porridge&&S.foodParts.fish) return "供品（鹹魚粥）";
+return S.foodParts.porridge? "供品（白粥）":"供品（鹹魚）";},
+offeringWrong(){ return !(S.foodParts.porridge&&S.foodParts.fish); },
+askHook(who,t){
+if(t==="food"&&who==="jan"&&!S.foodParts.porridge){ S.foodParts.porridge=true;
+sys("知道一半喜好：船長喜歡喝粥。粥裡配什麼，還要問其他人。"); }
+if(t==="food"&&who==="bak"&&!S.foodParts.fish){ S.foodParts.fish=true;
+sys("知道一半喜好：船長喜歡鹹魚。配什麼吃，還要問其他人。"); }
+if(S.foodParts.porridge&&S.foodParts.fish&&!S.knowFood){ S.knowFood=true;
+sys("喜好拼齊了：鹹魚粥。可以到「招魂準備」準備正確供品。"); }
+if(t==="labref"&&who==="jan"&&!S.flags.labKnown){ S.flags.labKnown=true;
+sys("知道化驗所了：碼頭後街那間肯夜晚收件。可以化驗證物。"); }
+if(t==="gate"&&who==="bak"&&!S.flags.managerKnown){ S.flags.managerKnown=true;
+sys("知道管理員在哪了：碼頭小屋。去找他取閘機密碼。"); }
+if((t==="backdoor"||t==="birth")&&who==="jan"&&!S.flags.cabinKey){ S.flags.cabinKey=true;
+sys("拿到駕駛艙鑰匙了，可以搜駕駛艙。"); }
+if(t==="mastercall"&&(who==="jan"||who==="bak")) note("只有阿強會叫死者「師父」。");
+if(t==="alibi") note(FERRY_SUSPECTS[who].name+"聲稱："+(FERRY_SUSPECTS[who].answers.alibi||""));
+},
+soulHook(t){
+if(t==="master"&&S.night>=2) addEvidence("frag_master","魂魄碎片：有人叫死者「師父」——只有阿強這樣叫他。");
+if(t==="master"&&S.night<2) note("魂魄記得有人叫他，但第一晚霧太濃，碎片不完整——第二晚再問。");
+if(t==="taste") addEvidence("frag_taste","魂魄碎片：那壺熱水異常苦，舌頭發麻。");
+if(t==="sound") note("魂魄記得引擎聲慢慢停了，之後只剩海浪。");
+if(t==="wish") note("死者心願：航線不要停，島上的人還要回家。");
+},
+soulAnswerOverride(t){ // 關鍵碎片「師父」第一晚只俾方向，第二晚先完整
+if(t==="master"&&S.night<2) return "有人叫我……叫我什麼來著。霧太大了，那個聲音……記不清。第二晚霧散一點，再問我。";
+return null; },
+confrontHook(who){
+if(who==="keung"&&!S.prep.relic){ gainPrep("relic","遺物（舊羅盤，阿強交出）");
+say("阿強（輪機員）","……羅盤還你。這是師父的，我不該拿。"); }
+},
+incenseMod(){ return S.night>=2? -1:0; }, // 第二晚霧更濃，海風吹散一截香（確定性，唔靠隨機）
+incenseModMsg:"今晚霧更濃，海風吹散了一截香火（香火 -1）。燃指續香，要想清楚。",
+filterTopics(text,out,table){
+if(table===FERRY_TOPICS&&out.includes("person_victim")&&
+out.some(id=>id.startsWith("person_")&&id!=="person_victim")&&
+/(死者|何海生|海生|船長)的?(徒弟|售票員|常客|乘客)/.test(text))
+return out.filter(id=>id!=="person_victim");
+if(table===FERRY_TOPICS&&out.includes("relationship")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===FERRY_TOPICS&&out.includes("birth")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===FERRY_TOPICS&&out.includes("food")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===FERRY_TOPICS&&out.includes("mastercall")&&out.includes("person_victim"))
+return out.filter(id=>id!=="person_victim");
+if(table===FERRY_TOPICS&&out.includes("mastercall")&&out.includes("identity")&&!/你叫|稱呼你|你係邊個|你是誰/.test(text))
+return out.filter(id=>id!=="identity");
+if(table===FERRY_TOPICS&&out.includes("deathopinion")&&out.includes("alibi")&&/什麼時候死|幾時死|死了多久|死咗幾耐/.test(text))
+return out.filter(id=>id!=="alibi");
+if(table===FERRY_TOPICS&&out.includes("challenge")&&out.includes("suspectopinion")&&/邊個講(緊)?大話|誰說謊/.test(text))
+return out.filter(id=>id!=="challenge");
+if(table===FERRY_SOUL_TOPICS&&out.includes("greeting")&&out.includes("sound")&&/聽到我|聽唔聽到我/.test(text))
+return out.filter(id=>id!=="sound");
+if(table===FERRY_SOUL_TOPICS&&out.includes("smell")&&out.includes("taste")&&/聞/.test(text))
+return out.filter(id=>id!=="taste");
+if(table===FERRY_SOUL_TOPICS&&out.includes("howareyou")&&
+out.some(id=>["keung","jan","bak","family"].includes(id))&&
+!/你還好|你好嗎|你點|你冷|你凍|你累|你攰|你舒/.test(text))
+return out.filter(id=>id!=="howareyou");
+return out;
+},
+};
+
+// 案件 registry CASES 喺 data-case3.js 尾定義（三關齊全後先組裝）
+
+
+/* ===== src/data-case3.js ===== */
+// 《子時問米》v0.8.0 — data-case3.js 第三關《戲棚火》案件數據
+// 設計（Kanon 已批准）：死者魂魄護住兇手徒弟，關鍵碎片講大話誤導（指向班主）
+// 或迴避；玩家用白天物證向魂魄出示拆穿，佢先講真話一部分，逼太盡（壓力3）
+// 魂散嗰晚完。兩條路線：坦白（集齊三件心結證據＋師父遺物，揀啱組合令徒弟
+// 崩潰坦白，招魂和解評級最高）／證據（火源＋傷痕＋時間線三環齊硬指控）。
+// 行動點11、嫌疑人4（班主煙幕）、假證據打火機＋火險、死者誤導雙重干擾。
+// 公平閘門：假證據有破綻可化驗；魂魄大話可用四件物證任一拆穿；
+// 證據鏈未齊指控不扣次數；魂散只完嗰晚，兩條日間路線仍可破案。
+const OPERA_SUSPECTS = {
+apprentice:{name:"阿駿（徒弟）", mood:0,
+answers:{
+alibi:"我十點散場就走了，直接回家。化妝間起火的時候，我根本不在戲棚。",
+money:"戲班人工不高，師父從不拖糧。錢的事和我無關。",
+relationship:"師父待我如親生子，我跟他學戲十二年。我們……沒有吵架，他只是嚴格一點。",
+identity:"我是何家駿，阿駿，顧天聲的徒弟，劇團的文武生。",
+person_apprentice:"我就是阿駿，師父的徒弟。",
+person_boss:"馬老闆是班主，最近和師父為了錢吵得很兇，還買了高額火險。",
+person_actress:"阿玲是班中花旦，唱功好，人也細心。她和師父感情很好。",
+person_props:"阿棠是道具師傅，在戲班三十年，後台什麼都歸他管。",
+person_victim:"顧天聲是我師父，68歲，文武生老倌，唱了一輩子戲。",
+lastseen:"我最後見師父是散場後在化妝間門口，他叫我先走，他要卸妝。之後我沒再見過他。",
+deathopinion:"他們說香燭倒下燒著戲服……師父年紀大，可能走避不及。唉。",
+suspectopinion:"誰可疑？馬老闆欠了一身債，又買火險，那晚還在後台出現過。你們應該查他。",
+fire:"起火？我在家睡覺，接到電話才知道。火水罐是道具房的東西，誰都能拿。",
+lighter:"打火機是馬老闆的，他在後台抽煙，人人都見過。",
+can:"火水罐放在道具房，用來點火把戲。誰拿過，我不知道。",
+insurance:"火險是馬老闆買的，保額很高。戲班虧成這樣，燒了反而有錢賠。",
+repertoire:"《夜渡寒江》……那齣戲我最近不想唱。師父不在，唱來做什麼。你要問戲班的事，問阿棠吧——後台鑼鼓、戲單都歸他管，他比我清楚。",
+apprentice_state:"我沒事。只是……睡得不太好，師父走了，誰睡得著。排練的事你問阿玲，她天天都在。",
+headinjury:"頭傷？他們說師父跌倒撞傷頭……我不知道，我十點就走了。驗屍報告怎麼說，你去查報告，不要問我。",
+fan:"師父的摺扇……應該還在他的戲箱裡，扇面寫著「戲比天大」。他從不讓人碰，你不要亂動。",
+tablet:"牌位？什麼牌位？我沒有供什麼牌位，你不要亂說。",
+witness:"阿棠說聽到爭吵聲？後台天天有人吵，聽錯了也不奇怪。",
+troupe_future:"師父說過戲班不能散……但他不在了，還能怎樣。",
+health:"師父身體硬朗，六十八歲還能翻跟斗。他不會自己跌倒的……不會。",
+birth:"師父生辰？他的戲箱裡有生辰帖，我……我沒看過。",
+food:"師父吃東西隨便，糖水也好，什麼都好。問阿玲吧，她最清楚。",
+mastercall:"我叫他師父，十二年了。班裡只有我這樣叫他。"
+},
+challenge:"我沒有說謊！我十點就走了，你們去查紀錄！",
+evasive:"這些事……和師父的死無關吧。",
+off:["你問這些無關的事做什麼？","我還要練功，沒時間。","查案就查案，不要亂問。"]},
+boss:{name:"馬老闆（班主）", mood:0,
+answers:{
+alibi:"我十點十分就去酒樓飲宴，十幾個人可以作證，十一點半才散。起火時我不在戲棚。",
+money:"戲班虧損是真的，我欠債也是真的。但我和天聲吵錢，是為了保住戲班，不是害他。",
+relationship:"我和天聲合作三十年，他唱戲，我管錢。吵是吵，感情還在。",
+identity:"我是馬國權，天聲劇團班主，管了三十年戲班。",
+person_apprentice:"阿駿是天聲的徒弟，天份高，脾氣也倔。最近他整個人不對勁，排練走神。",
+person_boss:"我就是馬老闆，班主。",
+person_actress:"阿玲是花旦，天聲一手提拔的，孝順，細心。",
+person_props:"阿棠道具師傅，忠心耿耿，後台的事問他最清楚。",
+person_victim:"顧天聲是老倌，劇團的台柱。沒有他，戲班就散了。",
+lastseen:"我最後見天聲是散場前，他說卸完妝就走。之後我去飲宴，沒再見他。",
+deathopinion:"香燭意外？我不信。天聲在後台住了半輩子，香燭放哪他比誰都清楚。",
+suspectopinion:"誰可疑我不敢亂說。但阿駿那晚走得很急，之後幾天不敢唱師父的戲，你們自己想。",
+fire:"起火那晚我在酒樓。火水罐是道具房的，鑰匙阿棠和阿駿都有。",
+lighter:"打火機是我的，我散場前在後台抽煙，應該是那時落下的。但我沒放火！",
+can:"火水罐放在道具房，點火把用的。誰拿走我不知道。",
+insurance:"火險三年前就買了，受益人是劇團，用來還債的，不是我個人。你們查保單就知道。",
+repertoire:"《夜渡寒江》是天聲的名劇，阿駿推了三場，說什麼都不肯唱，戲迷都投訴了。",
+apprentice_state:"阿駿最近黑眼圈大得嚇人，排練頻頻走神，問他什麼都不說。",
+tablet:"牌位？我沒聽說。阿棠說阿駿更衣室有香火味，你們去問他。",
+witness:"阿棠聽到化妝間有爭吵，是年輕男人的聲音。他不敢亂說，我也不敢。",
+troupe_future:"天聲不在，戲班恐怕要散。阿駿本來想離團去電視台，天聲死活不肯放人。",
+health:"天聲身體很好，唱唸做打樣樣行。他不是病死的。",
+birth:"天聲生辰在劇團檔案裡，農曆九月廿三。問來做什麼？",
+food:"天聲愛喝糖水，紅豆沙之類。具體哪款，阿玲最清楚，她常買給他。",
+mastercall:"只有阿駿叫天聲「師父」。我們都叫他天聲，或者顧老倌。",
+headinjury:"頭傷我也是聽驗屍那邊說的。天聲身體硬朗，不會無緣無故跌倒撞傷頭——你們去取驗屍報告，看清楚傷口。",
+fan:"摺扇是天聲的遺物，跟了他四十年，放在化妝間戲箱裡。你要查，就去化妝間搜。"
+},
+challenge:"我欠債我認，買火險我認，放火我沒做！酒樓十幾個人可以作證。",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["你是不是覺得是我做的？","戲班還有一堆帳要算。","……隨便你問。"]},
+actress:{name:"阿玲（花旦）", mood:0,
+answers:{
+alibi:"我散場後卸妝，十點半離開戲棚，和幾個姐妹一起走的。",
+money:"班主和天聲叔為錢吵過，但天聲叔說戲班不能散，錢慢慢還。",
+relationship:"天聲叔待我如女兒，我的唱功是他一句一句教的。",
+identity:"我是蘇小玲，阿玲，劇團花旦。",
+person_apprentice:"阿駿是天聲叔的徒弟，天份最高的一個。只是最近……他像變了個人。",
+person_boss:"馬老闆管錢，嘴硬心軟。欠債是真的，但他不會害天聲叔。",
+person_actress:"我就是阿玲，花旦。",
+person_props:"阿棠叔是道具師傅，看著我們長大的，後台的事他最清楚。",
+person_victim:"顧天聲是老倌，我叫他天聲叔。他唱了一輩子，戲比天大。",
+lastseen:"我最後見天聲叔是散場時，他在化妝間卸妝，叫我們先走。",
+deathopinion:"香燭意外我不信。天聲叔最怕火，化妝間從不點香燭，怕燒著戲服。",
+suspectopinion:"誰可疑我不敢亂說。只是阿駿那晚之後，整個人都垮了。",
+fire:"化妝間從不點香燭，天聲叔怕燒戲服。火是怎麼起的，我想不通。",
+lighter:"打火機是馬老闆的，他散場前在後台抽煙，我見過他落下。",
+can:"火水罐在道具房，鑰匙阿棠叔和阿駿有。女角化妝間沒有這種東西。",
+insurance:"火險的事我不懂。馬老闆欠債，但他和天聲叔三十年交情。",
+repertoire:"《夜渡寒江》是師父教阿駿的看家戲。阿駿推了三場，一聽鑼鼓響就臉色發白，說什麼都不肯唱。",
+apprentice_state:"阿駿這幾天根本睡不著，黑眼圈大，排練時我見他偷偷吃安眠藥，凌晨還在戲棚練功，像要把自己累垮。",
+tablet:"牌位我沒見過。只是阿駿更衣室總有淡淡香火味，他不讓人進去。",
+witness:"我走的時候，化妝間好像有人說話，聲音不大，我以為是天聲叔自言自語。",
+troupe_future:"天聲叔不在，戲班不知還能不能撐。阿駿本來想去電視台，天聲叔為這事和他吵過。",
+health:"天聲叔身體硬朗，六十八歲還能唱足全場。他不會無緣無故跌倒。",
+birth:"天聲叔生辰農曆九月廿三，他的戲箱裡有生辰帖。",
+food:"天聲叔最愛陳皮紅豆沙，要熱的，陳皮要下得足。我每星期買給他。",
+mastercall:"只有阿駿叫他「師父」。我叫他天聲叔，其他人叫顧老倌。",
+headinjury:"天聲叔頭上的傷……他不會自己跌倒的。化妝枱角那麼硬，有人推他，他才會撞成這樣。驗屍報告會說清楚。",
+fan:"摺扇是天聲叔的寶貝，扇面寫著「戲比天大」，放在戲箱裡。阿駿以前最愛看他搖扇……現在他連看都不敢看。"
+},
+challenge:"我說的都是真的。天聲叔待我如女兒，我不會害他。",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["你是不是覺得是我做的？","我還要卸妝，沒心情。","……隨便你問。"]},
+props:{name:"阿棠（道具師傅）", mood:0,
+answers:{
+alibi:"我散場後收道具，十點四十五分鎖門離開。走的時候化妝間還沒起火。",
+money:"班主欠債，戲班虧損，人人都知。但天聲說，戲班不能散。",
+relationship:"我跟天聲三十年，他唱戲，我管道具，後台就是我們的家。",
+identity:"我是陳阿棠，阿棠，道具師傅，在戲班三十年。",
+person_apprentice:"阿駿是天聲的徒弟，我看著他長大。最近他神神秘秘，更衣室不讓人進。",
+person_boss:"馬老闆管錢，欠債是真的。那晚他十點多就去飲宴了，我親眼見他走。",
+person_actress:"阿玲是花旦，孝順，天聲最疼她和阿駿兩個。",
+person_props:"我就是阿棠，道具師傅。",
+person_victim:"顧天聲是老倌，戲比天大的人。他的戲箱，誰都不讓碰。",
+lastseen:"我最後見天聲是散場後，他在化妝間卸妝，叫我收完道具先走。",
+deathopinion:"化妝間從不點香燭。火起得蹊蹺，我在這行三十年，沒見過這樣的意外。",
+suspectopinion:"誰可疑我不敢亂說。只是那晚化妝間的爭吵聲，我一直忘不了。",
+fire:"火水罐本來在道具房，起火後不見了。化妝間從不點香燭，怕燒戲服。",
+lighter:"打火機是馬老闆的，散場前他抽煙落下的，我還想提醒他，他已經走了。",
+can:"火水罐放在道具房，鑰匙我和阿駿有。起火後罐子不見了，後來在化妝間找到燒焦的。",
+insurance:"火險三年前買的，受益人是劇團。馬老闆欠債，但不會燒自己的戲班。",
+repertoire:"《夜渡寒江》的鑼鼓一響，阿駿就躲。師父教他的看家戲，他現在連聽都不敢聽。",
+apprentice_state:"阿駿這幾天睡不著，凌晨還在戲棚練功，眼睛紅得嚇人。問他，他只說沒事。",
+tablet:"阿駿更衣室總有香火味，我見過他半夜在裡面燒香，門縫透光。他不讓人進，我也不敢問。",
+witness:"十點二十分左右，我聽到化妝間有人爭吵，是年輕男人的聲音，聽不清說什麼。之後就靜了。",
+troupe_future:"天聲不在，戲班要散了。阿駿想去電視台，天聲不肯，兩師徒為這事吵過幾次。",
+health:"天聲身體硬朗，翻跟斗都行。他不會自己跌倒撞傷頭。",
+birth:"天聲生辰農曆九月廿三，戲箱裡有生辰帖，他每年自己拜祖師爺。",
+food:"天聲愛喝陳皮紅豆沙，阿玲常買給他，要熱的。",
+mastercall:"只有阿駿叫天聲「師父」。我們老一輩叫他天聲。",
+headinjury:"頭傷……我在這行三十年，天聲翻跟斗都行，不會自己跌倒撞傷頭。傷口對著化妝枱角，驗屍報告寫得清清楚楚，你去取來看。",
+fan:"摺扇在天聲的戲箱裡，化妝間那邊。扇面「戲比天大」，是他師父傳給他的。你去搜化妝間就找到。"
+},
+challenge:"我這把年紀，說謊圖什麼？聽到的我都說了。",
+evasive:"這件事我真的不知道，不敢亂說。",
+off:["年輕人，問話要有禮貌。","我老了，記性不好，不要捉弄我。","唉……"]},
+};
+const OPERA_TOPICS = [
+["challenge",/講大話|說謊|唔信|不信|老實講|老實交代|扮嘢|報警|心虛|手震|講真話|坦白|你殺|殺咗|殺人|是不是你做|係咪你做|你做嘅|你放火|係你放|你推|認唔認|認罪|招供|自首/],
+["apprentice_state",/阿駿.*(近況|最近|瞓|睡|精神|狀態|情緒|心情|點樣|怎樣|喊|哭)|瞓唔着|睡不著|失眠|安眠藥|黑眼圈|心結|瞓得好|瞓得唔好|瞓得點|瞓成點|瞓得差|瞓唔好|睡得好|睡得怎樣|睡得如何|睡不好|扎醒|嚇醒|驚醒|半夜醒|瞓唔冧|唔夠瞓|唔夠睡|瞓唔夠|成晚瞓|瞓覺|睡覺|做噩夢|發噩夢|眼紅|眼腫|內疚|愧疚|自責|後悔|崩潰|心情差|壓力大/],
+["repertoire",/夜渡寒江|名劇|看家戲|唔敢唱|不敢唱|唔肯唱|不肯唱|推戲|戲單|唱.*師父.*戲|師父教.*戲|上台.*驚|驚.*上台|唔上台|不上台|上台唱|登台|唔想唱|不想唱|唔願唱|不願唱|推咗.*場|推了.*場|推場|唔唱|不唱|唱唔到|唱不了|唱唔唱|幾時唱|幾時再唱|鑼鼓.*驚|驚鑼鼓|怕唱|驚唱/],
+["tablet",/牌位|供奉|偷供|上香|香爐|香火|拜師父|供.*師父|拜祭|祭拜|點香|燒香|香灰|供住|供咗|靈位|神主牌|上咗香|點咗香/],
+["headinjury",/頭傷|撞傷|傷口|撞到頭|頭部.*傷|枱角|昏迷|跌倒|推跌|推倒|燒傷|生活反應|驗屍/],
+["fan",/摺扇|扇面|戲比天大|遺物|把扇|扇子/],
+["lighter",/打火機|火機/],
+["can",/火水罐|火水|煤油/],
+["insurance",/火險|保險|保額|賠償/],
+["fire",/起火|火災|縱火|放火|火警|燒死|火源|點著|點着|香燭|燒著|燒着|點燃|助燃|邊個放火|誰放火/],
+["witness",/目擊|親眼|聽到.*(爭吵|吵|聲|什麼|乜)|見到.*(入|進|走|離開)|爭吵聲|吵聲|聽見|聽唔聽到|見唔見到|有冇見到/],
+["person_apprentice",/阿駿|何家駿|徒弟/],
+["person_boss",/馬老闆|馬國權|班主/],
+["person_actress",/阿玲|蘇小玲|花旦/],
+["person_props",/阿棠|道具師傅|道具/],
+["person_victim",/顧天聲|天聲叔|死者|老倌是誰|對老倌.*(了解|認識|看法|印象)|了解老倌|認識老倌/],
+["identity",/你是誰|你係邊個|係邊個|乜水|你叫什麼|叫咩名|名字|身份|報上名|稱呼你|職位|幾多歲|幾歲|做.*幾耐/],
+["lastseen",/最後.*見|上次見|對上一次|幾時見|什麼時候見|最後.*講|最後.*傾|碰面|傾偈/],
+["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|俾人害|被人害|點樣冇咗|死了多久|死咗幾耐|什麼時候死|幾時死|點解死|為何死|點樣死|枉死|冤死|謀殺|他殺|自殺/],
+["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話|邊個做|誰做的|邊個落手/],
+["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|散場|離開|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼|喺邊|去邊|到邊/],
+["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
+["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend|師徒|反面|決裂|鬧翻|唔和|不和/],
+["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|生辰帖/],
+["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|拜.*用|最愛|祭拜|啱食|喜好|嗜好|興趣|紅豆沙|糖水|鍾意飲|喜歡喝|愛喝|飲乜|喝什麼/],
+["troupe_future",/離團|電視台|前途|解散|散班|戲班.*(點|怎樣|如何|散)|離開戲班|跳槽|出走/],
+["mastercall",/叫佢師父|叫他師父|叫.*做師父|邊個叫|誰叫|點叫|怎麼叫|怎麼稱呼|如何稱呼|稱呼|外號|嗌佢|佢叫|他叫/],
+];
+const OPERA_SOUL_TOPICS = [
+["greeting",/你好(?![嗎吗])|在嗎|喺唔喺度|聽到我|聽唔聽到我|喂|顧老倌|天聲先生|記唔記得我|記得我嗎/],
+["goodbye",/再見|安息|一路好走|保重|好好休息|瞓個好覺/],
+["howareyou",/還好嗎|你好嗎|你點呀|你點啊|你而家點|你現在怎樣|你而家點樣|你好唔好|舒唔舒服|冷唔冷|凍唔凍|累唔累|攰唔攰/],
+["conceal",/護住|護著|護着|包庇|掩護|遮掩|瞞住|瞞著|隱瞞|有嘢瞞|有事瞞|有野瞞|唔肯講|不肯說|唔講真話|講大話|說謊|講真話|講實話|係咪真|是不是真的|是真的嗎|真唔真|你講嘅.*真|你說的.*真/],
+["apprentice",/阿駿|家駿|徒弟/],
+["boss",/馬老闆|馬國權|班主/],
+["actress",/阿玲|小玲|花旦/],
+["props",/阿棠|道具/],
+["family",/家人|老婆|妻子|太太|媽媽|母親|爸爸|父親|屋企人|仔女|兒子|女兒/],
+["lastperson",/最後.*(見|見到|嚟|來)|見到.*(誰|邊個)|誰來過|邊個嚟過|有人來過|有人嚟過|邊個入嚟|誰進來|邊個喺度|誰在場|邊個嚟搵|誰來找|嚟搵你|來找你|有冇人嚟|邊個搵你/],
+["lastnight",/那晚|嗰晚|當晚|最後一晚|死嗰晚|出事.*晚|臨死前|死之前|發生咩事|發生什麼事|發生了什麼/],
+["fire",/起火|火災|縱火|放火|火警|燒|香燭|火源/],
+["smell",/聞到|聞唔聞|氣味|香味|香氣|臭味|陣味|咩味.*聞|火水味|燒焦/],
+["sight",/看見|見到|睇到|人影|身影|燈光|光線|眼前|畫面|火光/],
+["taste",/脷|味道|紅豆沙|糖水|喝|飲|舌|入口|吞/],
+["sound",/靜|聲|聽到|聽見|聲音|響|動靜|腳步|鑼鼓|爭吵/],
+["mastercall",/叫你師父|叫你做師父|叫你|稱呼|誰叫|邊個叫/],
+["feeling",/感受|疼痛|痛|辛苦|死亡|死前|胸口|心口|胸|頭暈|暈|呼吸|喘|唞唔到氣|發麻|手腳|頭.*傷|撞|頭傷|傷口|撞傷|跌倒|昏迷|枱角|推跌/],
+["fear",/害怕|驚唔驚|恐懼|怕唔怕|怕不怕|怕嗎|驚嗎|驚乜|怕什麼|驚什麼|最驚|最怕/],
+["forgive",/原諒|怪唔怪|怪不怪|怪他|怪佢|恨唔恨|恨不恨|恨他|嬲唔嬲|生氣嗎|怨恨|嬲邊個|嬲過/],
+["wish",/交代|心願|遺憾|放不下|放唔低|牽掛|想說|想講|未了|遺言|有咩想講|想同.*講/],
+["who",/搞鬼|背後|兇手|誰殺|誰害|邊個殺|邊個害|落手|入過嚟|邊個做|誰做的|邊個放.*火|誰放.*火|邊個推|誰推/],
+["timeline",/幾點|散場|開場|收工|作息|日常|平時.*做|一日.*點過/],
+["fan_soul",/摺扇|扇面|戲比天大|遺物|把扇|扇子/],
+["repertoire_soul",/夜渡寒江|名劇|看家戲|唱戲|戲碼|唔敢唱|不敢唱|唔肯唱|不肯唱|上台/],
+["troupe",/戲班|劇團|戲棚/],
+["audience",/戲迷|觀眾|熟客|街坊/],
+["will",/遺囑|遺產|財產|留給|留俾|分給|點分|點處理/],
+["retire",/退休|傳給|傳俾|交給誰|交俾邊個|接班|繼承|接手|傳承/],
+["health_soul",/身體|心臟|病|血壓|醫生|醫院/],
+["food_soul",/紅豆沙|糖水|愛吃|鍾意食|喜歡吃|喜好|供品|肚餓|餓唔餓/],
+["past",/以前|從前|小時候|年輕|回憶|後生|細個|當年|學戲|拜師/],
+["thanks",/謝謝|多謝|感激|辛苦你|唔該/],
+["afterlife",/這裡是哪|邊度|哪裡|天堂|地府|投胎|來世|走唔走|離開|死後|死咗之後|另一個世界|去邊度|去哪裡/],
+["identity_soul",/你是誰|你叫什麼|你叫咩名|名字|你係邊個/],
+];
+// 關鍵話題（who/lastperson/lastnight/fire/smell）未拆穿前係大話/迴避：
+// 護住徒弟、指向班主、咬定香燭意外。拆穿後由 soulAnswerOverride 俾真話。
+const OPERA_SOUL_ANSWERS = {
+greeting:["……聽到。鑼鼓停了，你的聲音從台口傳過來。","香煙筆直……你用心了。坐吧，戲散了。"],
+goodbye:["……多謝你送我。戲棚的燈，幫我看著。","走啦。阿玲那邊，替我說一聲：好好唱下去。"],
+howareyou:["冷。後台的風好冷。香煙到的地方，暖一點。","不痛了。就是……好像還在等鑼鼓響。"],
+conceal:["我沒有護著誰……我說的都是真的。那晚馬老闆來過後台，你們查他，不要查其他人。",
+"……不要逼我。死人說的話，你不信，就去查活人的證據。查到什麼，再來問我。",
+"護住……我護的是這齣戲，是戲班。其他事，我不想再說了。"],
+apprentice:["你當晚幾點離開戲棚？"],
+boss:["你當晚去了哪裡？"],
+actress:["你和師父是什麼關係？"],
+props:["你聽到了什麼？"],
+family:["我老婆走得早……她說我這輩子，只懂守著戲棚。",
+"她在的時候，後台總有一碗熱糖水。後來，只剩阿玲買的紅豆沙了。"],
+lastperson:["最後見到的是馬老闆……他在化妝間門口，手裡拿著打火機。",
+"阿駿十點就走了，他不在場。你們不要查他，他什麼都不知道。",
+"……不要再問了。臉我看得很清楚，是班主。"],
+lastnight:["那晚散場後，我一個人卸妝。香燭倒下，燒著戲服，火一下就起來了。",
+"沒有人推我，我自己……走避不及。不要查阿駿，他早就走了。",
+"再之後……就好熱，好靜。鑼鼓聲停了，什麼都停了。"],
+fire:["香燭倒下，燒著戲服，是意外。化妝間的香燭，是我自己點的。",
+"沒有人放火。馬老闆在門口出現過，打火機是他的，你們查他。",
+"火……不要再提火了。我護了戲棚一輩子，最後燒在裡面。"],
+smell:["香燭味……戲服燒焦味。沒有火水，你不要亂猜。",
+"還有陳皮紅豆沙的香。供桌上那碗，是熱的，我聞到了。"],
+sight:["火光一格一格亮起來。化妝間門口，有個影子晃過……是班主的身形。",
+"最後看見的，是鏡子裡的自己，妝還沒卸完。"],
+taste:["陳皮紅豆沙……要熱的，陳皮下得足。供桌上那碗，我嚐到了。",
+"甜裡帶一點陳皮的甘。阿玲買的，總是這個味道。"],
+sound:["鑼鼓聲停了。然後，有人說話，聲音很急……我聽不清。",
+"還有腳步聲，踩在後台木地板上，越來越遠。",
+"最後的聲音，是自己的呼吸。一下，兩下……停了。"],
+mastercall:["有人叫我……叫我什麼來著。火太大了，那個聲音……記不清。",
+"叫我「師父」……只有阿駿這樣叫我。但那晚他不在場，你不要亂想。",
+"師父……這個稱呼，跟了我十二年。叫的人……唉。"],
+feeling:["頭好暈……好像撞到什麼。想喊人，喊不出聲。",
+"手腳不聽使喚。鏡子裡的自己，慢慢倒下去。",
+"不痛。是暈，是沉。好像整個人往水裡沉。"],
+fear:["不怕死……怕戲班散，怕阿駿一錯再錯。",
+"怕戲迷再聽不到《夜渡寒江》。怕我教的戲，失傳。"],
+forgive:["我不怪任何人。尤其不要怪阿駿，他什麼都沒做。",
+"原諒說不上。只希望他……希望他們都過得了自己那一關。"],
+wish:["戲班不要散。阿玲要唱下去。阿駿……叫他好好唱戲，不要再來問我。",
+"《夜渡寒江》要有人唱。戲比天大，不要讓它失傳。",
+"就這些了。說完，心裡輕了一點。"],
+who:["馬老闆……我見到他在化妝間門口，手裡拿著打火機。他欠債，又買火險。",
+"不要查阿駿。他十點就走了，他是我徒弟，他不會害我。",
+"……你們查班主就夠了。其他人，放過他們吧。"],
+timeline:["散場十點，卸妝半小時，十點半離開戲棚。唱了一輩子，都這樣。",
+"開場前兩小時化妝，鑼鼓一響，什麼煩惱都忘了。"],
+fan_soul:["那把摺扇跟了我四十年，扇面寫著「戲比天大」。不要賣，留給阿駿。",
+"扇子是我師父傳給我的。拿著它，就要對得起這齣戲。"],
+repertoire_soul:["《夜渡寒江》是我教阿駿的看家戲。他唱得比我當年還好。",
+"寒江夜渡，鑼鼓一響，人就要入戲。叫阿駿……好好唱下去。"],
+troupe:["天聲劇團唱了三十年……有人想讓它散，我不肯。",
+"戲棚可以舊，戲班不可以散。散了，戲迷去哪裡聽戲？"],
+audience:["戲迷都老了。靠台口那位伯伯，每場都來，坐足三十年。",
+"戲迷記得這齣戲，戲就還在。不要讓他們失望。"],
+will:["沒有遺囑。戲箱留給阿駿，戲班留給阿玲和阿棠。錢的事，問馬老闆。",
+"帳簿裡寫得清清楚楚。看帳簿，不要看人心。"],
+retire:["想過傳給阿駿。他想去電視台，我不肯放……是我太固執。",
+"守戲班的人，要心甘情願。勉強不來，我明白得太遲。"],
+health_soul:["我的身體一向硬朗，六十八歲還能翻跟斗。那晚，頭特別暈。",
+"醫生叫我少唱夜場，我不聽。戲是命，戒不了。"],
+food_soul:["陳皮紅豆沙……熱騰騰的，最好。供桌上那碗，我聞到了。",
+"陳皮要下得足，紅豆要熬得綿。涼了，就不是那回事了。"],
+past:["年輕時，我跟師父學戲……一句一句，捱過四十年。",
+"最窮的時候，一碗紅豆沙三個人分。現在……唉。",
+"師父說，戲比天大，上了台就不能想台下的事。我記了一輩子。"],
+thanks:["……謝謝你，肯聽一個死人說話。","你不怕我，我已經很感激。香燒完，就送我走吧。"],
+afterlife:["這裡好冷……香燒完，我就要走了。不要留我太久。",
+"前面有光。老婆在那邊等我……她說糖水還熱著。"],
+identity_soul:["我是顧天聲……天聲劇團的老倌。","顧天聲。唱了一輩子戲，守了這個戲棚一輩子。"],
+};
+const OPERA_SOUL_FADE = [
+"……就這些了。那段記憶，香煙裡只剩這麼多。",
+"再問下去，只剩鑼鼓的回音。換一件事問我吧。",
+"……我說過了。死人的記性，就這麼一點。",
+];
+const OPERA_SOUL_VAGUE = [
+"……聽不清楚。後台的風好大……",
+"香煙散了散。他好像沒聽懂，望著戲台出神。",
+"……嗯？聲音傳到這邊，已經碎了。",
+"他搖了搖頭，手指在膝上慢慢敲，像在打鑼鼓點子。",
+];
+const OPERA_SEARCHES = [
+{id:"dressing",label:"搜化妝間火場（2點）",cost:2,run(){
+addEvidence("can","燒焦火水罐：化妝間找到的火水罐，罐身燒黑。化妝間本不應有火水。");
+addEvidence("lighter","班主打火機：化妝間門口找到馬老闆的打火機。");
+addEvidence("fan","師父摺扇：顧天聲的遺物，扇面寫著「戲比天大」，在戲箱裡完好無損。");
+gainPrep("relic","遺物（師父摺扇）");
+gainPrep("birth","生辰八字（戲箱生辰帖）");
+say("助手","化妝間有燒焦火水罐、班主打火機，還有師父的摺扇和生辰帖。");}},
+{id:"labcan",label:"化驗火水罐（1點）",cost:1,need:"can",needMsg:"要先取得火水罐證物才能化驗。",run(){
+addEvidence("lab_fire","火源化驗：罐中火水成分與火場助燃劑一致，罐身指紋是阿駿的。");
+say("助手","化驗出來了——火是用這罐火水放的，指紋是阿駿。");}},
+{id:"lablighter",label:"化驗打火機（1點）",cost:1,need:"lighter",needMsg:"要先取得打火機證物才能化驗。",run(){
+addEvidence("lighterlab","打火機化驗：油量全滿、沒有火水沾染、指紋陳舊——起火前已落下，未曾用來助燃。");
+say("助手","打火機是假證據。班主散場前落下的，和起火無關。");}},
+{id:"autopsy",label:"取驗屍報告（1點）",cost:1,run(){
+addEvidence("autopsy","驗屍報告：死者頭部撞傷，傷口形狀吻合化妝枱角；燒傷無生活反應——起火前已昏迷。");
+say("助手","師父不是燒死的——他起火前已經撞傷頭昏迷。有人推跌他，再放火掩飾。");}},
+{id:"cctv",label:"查戲棚出入口紀錄（1點）",cost:1,run(){
+addEvidence("timeline","出入口紀錄：阿駿 22:25 離開後台，22:38 提著罐子返回，22:47 匆匆離開；火警 22:52。他聲稱 22:00 已走，說不通。");
+say("助手","時間線對不上阿駿的口供——他十點後還回過後台兩次。");}},
+{id:"locker",label:"搜阿駿更衣室（1點）",cost:1,run(){
+addEvidence("heart_tablet","偷供牌位：阿駿更衣室戲箱暗格裡供著師父牌位，香爐香灰尚新——他每晚偷偷上香。");
+say("助手","阿駿偷偷供奉師父牌位。心裡有愧的人，才會這樣。");}},
+{id:"office",label:"搜班主辦公室（1點）",cost:1,run(){
+addEvidence("insurance","火險保單：保額很高，但三年前已投保，受益人是劇團還債，不是班主個人。");
+say("助手","火險保額高，但受益人是劇團，保單也不是近期買的。");}},
+{id:"stage",label:"戲棚台口踩點（1點）",cost:1,run(){
+gainPrep("place","招魂地點（戲棚台口）");
+say("助手","台口背風，鑼鼓聲散盡的地方，適合開壇。不過後台陰氣重，魂魄可能不合作。");}},
+];
+const OPERA_PREP = {birth:"死者生辰八字",relic:"死者遺物（師父摺扇）",offering:"供品（須先知道死者喜好）",place:"招魂地點踩點（戲棚台口）"};
+const OPERA_HINTS = [
+"助手：先查四人去向。班主打火機和火險很可疑，但要化驗、查受益人，不要急著指控。化妝間有遺物和生辰帖。",
+"助手：問魂聽到的碎片，要同白天物證對照。向魂魄出示物證可以求證，但不要亂出示——逼太盡，魂魄會散。供品喜好問阿玲。",
+"助手：兩條路——證據鏈要火源化驗、驗屍、時間線三環齊；坦白要集齊阿駿三件心結（瞓唔着、偷供牌位、唔敢唱名劇）加師父摺扇，在拆穿版面選三件組合一次攤開。坦白加招魂，評級最高。",
+];
+const CASE_OPERA = {
+id:"opera", title:"《戲棚火》", level:"第三關",
+subtitle:"第三關《戲棚火》· 純本地運行，無需登入",
+actionPoints:11, soulName:"顧天聲（魂）",
+suspects:OPERA_SUSPECTS, topics:OPERA_TOPICS, soulTopics:OPERA_SOUL_TOPICS,
+soulAnswers:OPERA_SOUL_ANSWERS, soulFade:OPERA_SOUL_FADE, soulVague:OPERA_SOUL_VAGUE,
+searches:OPERA_SEARCHES, prep:OPERA_PREP, hints:OPERA_HINTS,
+coldOpen:"23:58，燒焦的戲棚台口。灰燼裡一縷殘響未散：「……不要查他……火是我自己……」煙霧隨即潰散——這不是正式招魂，只是殘響，不構成證據。",
+intro:[
+"殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。問魂聽到的碎片，要用白天物證對照。",
+"粵劇老倌顧天聲，68歲，散場後死於戲棚化妝間火災，表面像是香燭意外。嫌疑人四名：徒弟阿駿、花旦阿玲、班主馬老闆、道具師傅阿棠。班主欠債又買火險，打火機還落在現場——但越明顯的證據，越要查清楚。"],
+startSys:"行動點 11，嫌疑人 4 名。指控最多 2 次；證據路線要三環物證鏈齊全才可硬指控，心結組合可令兇手坦白。唔招魂可以破案，但評級封頂 B。",
+askPlaceholder:"自由輸入問題…例如：你當晚幾點離開戲棚？阿駿最近怎樣？",
+soulPlaceholder:"自由問死者…例如：那晚最後見到誰？你聞到了什麼味道？",
+chips:{
+apprentice:["你當晚幾點離開戲棚？"],
+boss:["你當晚去了哪裡？"],
+actress:["你和師父是什麼關係？"],
+props:["你聽到了什麼？"]},
+bubbles:["當晚去了哪裡？"],
+// 第二關起減少氣泡：問魂只顯示 2 條，池只留非關鍵起手式，
+// 關鍵話題（最後見到誰／誰放火／氣味聲音等）要玩家自己諗、自己打。
+soulChipShow:2,
+soulChips:[
+["你有什麼心願？","wish"],["你年輕時是怎樣學戲的？","past"],
+["戲迷還好嗎？","audience"],["死後那邊是怎樣的？","afterlife"]],
+soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（味道、聲音）、身邊的人（阿駿、阿玲、馬老闆、阿棠）和放不下的心願——但關鍵問題他可能不肯說真話，要用物證拆穿。換個方向問，或點選建議問題。",
+ritualMsgs:["在台口擺好三炷清香，香煙筆直。","硃砂寫下死者八字，壓在摺扇之下。","搖鈴唸請魂咒，鈴聲混著灰燼的氣味。"],
+summonText:"子時。香煙筆直上升，台口溫度降了下來。一個身影坐在化妝枱前，好像還在卸妝，背對著你。",
+soulGreeting:"……戲散了嗎？鑼鼓……怎麼停了？",
+confronts:{
+"apprentice:timeline":"阿駿臉色一變：「……我是回去過。我怕師父出事，回去看看，誰知已經起火。我沒有放火！」",
+"apprentice:lab_fire":"阿駿手震：「火水罐……我只是拿過它。我沒有……我真的沒有想害師父！」",
+"apprentice:autopsy":"阿駿呆住：「撞傷頭……師父是撞傷頭的？他不是燒死的？那他當時……還有救？」",
+"apprentice:frag_truth":"阿駿崩潰：「師父……他都知道？他還護著我？他為什麼不說出來……」",
+"apprentice:frag_wish":"阿駿跪下：「師父說認了錯還認我這個徒弟……我認，我什麼都認。」",
+"apprentice:heart_sleep":"阿駿眼眶紅了：「我睡不著……一閉眼就聽到鑼鼓聲，聽到師父叫我。單憑這個，你定不了我的罪。」",
+"apprentice:heart_tablet":"阿駿低頭：「牌位是我供的。師父待我如親生子，我供他，有什麼錯？」",
+"apprentice:heart_opera":"阿駿聲音發抖：「《夜渡寒江》是師父教我的。鑼鼓一響，我就想起那晚……我唱不下去。」",
+"boss:lighterlab":"馬老闆鬆一口氣：「我就說打火機是落下的！油都沒用過，怎麼放火？」",
+"boss:insurance":"馬老闆苦笑：「受益人是劇團，燒了戲班，我拿什麼還債？我欠債，但不傻。」",
+"boss:lighter":"馬老闆急道：「打火機是我的，我散場前抽煙落下的。十幾個人見我去飲宴，我不在場！」",
+"props:heart_tablet":"阿棠嘆氣：「阿駿每晚在更衣室燒香，我都知。心裡有愧的人，才會這樣。」",
+"actress:heart_sleep":"阿玲哭道：「阿駿睡不著，吃安眠藥，凌晨練功。他心裡有事，我問他，他什麼都不說。」"},
+methods:[["pushfire","推跌死者後縱火掩飾"],["arson","縱火燒死死者"],["accident","香燭意外起火"],["bossfire","為火險金縱火"]],
+culprit:"apprentice", correctHow:"pushfire",
+iron:["lab_fire","autopsy","timeline","frag_truth","frag_wish"],
+ironChain:[["lab_fire"],["autopsy"],["timeline","frag_truth","frag_wish"]],
+ironChainLabels:["火源（化驗火水罐）","傷痕（驗屍報告）","時間線（出入口紀錄，或拆穿魂魄大話取得真話）"],
+fake:["lighter","insurance"],
+fakeMsg:"指控不成立——這件證據指向班主，但破綻未查清。打火機有沒有用過、火險受益人是誰，先查清楚再說。還剩一次機會。",
+confession:{who:"apprentice",need:["heart_sleep","heart_tablet","heart_opera"],needPrep:"relic",
+failText:"阿駿咬緊牙關：「這些事證明不了什麼。」組合未中要害——要三件心結證據一次攤開，缺一不可。",
+needRelicText:"阿駿看著三件心結證據，眼眶紅了，卻還差最後一推——還欠一件能令他想起師父的東西（師父遺物）。先取得遺物，再攤開組合。"},
+confessionText:"<b>阿駿坦白了。</b>那晚他和師父爭執離團的事，推跌師父撞傷頭，以為師父死了，慌張下取火水縱火掩飾。他不是蓄意殺人，但推跌、縱火、說謊，一件都逃不掉。說完，他跪在台口，哭得像個孩子。",
+confessionBonus:10, noSoulCap:true, evidenceCapA:true,
+winText:"<b>指控成立。</b>阿駿與師父爭執離團，推跌師父撞傷頭，再取火水縱火掩飾，去向更說了謊。火源、傷痕、時間線三環對得上，謊言也拆穿了。但他始終沒有親口認錯。",
+loseText:"<b>懸案。</b>兩次指控都錯，案件擱置。燒焦的戲棚夜裡，還聽見鑼鼓聲。",
+// 結局分歧：坦白+招魂＝師徒和解；證據硬破＝遺憾；唔招魂＝師父護徒心意無人知。
+endingConfessionSoul:[
+["","定案當晚，你在台口點香。阿駿跪在香案前，把摺扇放在供桌上。"],
+["顧天聲（魂）","阿駿……師父不怪你推我，怪你不肯認錯，怪你一個人躲著哭。"],
+["阿駿","師父……我錯了。我以為你死了，我怕，我真的怕……"],
+["顧天聲（魂）","認了就好。出去了，把《夜渡寒江》唱下去。戲比天大，唱下去，師父就還在。"],
+["","熱騰騰的陳皮紅豆沙放在台口。身影對阿駿點一點頭，慢慢散去。阿駿抱著摺扇，哭了很久。"],
+["阿玲","天聲叔走了？……那我明日，照常開鑼。阿駿出來之前，我替他守著戲班。"]],
+endingConfessionNoSoul:[
+["","阿駿坦白了，被帶走時回頭望著燒焦的戲棚，問了一句話。"],
+["阿駿","師父……他怪不怪我？他最後想說什麼，你知道嗎？"],
+["你","我不知道。你沒有點香，我也沒有。你師父的心意，沒有人聽見。"],
+["阿玲","天聲叔最疼阿駿。他要是知道阿駿認錯，會不會原諒他？"],
+["","沒有人能回答。師父護徒弟的心意、原諒與否，終究留在了灰燼裡。台口那盞燈，你一直沒有去點。"]],
+endingText:[
+["","定案當晚，灰燼還未散盡。你在台口點香，河燈順著水漂出去。"],
+["顧天聲（魂）","阿駿被帶走了？……他始終不肯自己說。戲班不要散，阿玲要唱下去。"],
+["你","證據齊全，他逃不掉。但他沒有親口認錯，也沒有聽見你的話。"],
+["顧天聲（魂）","唉。我護了他一場，他還是要自己過自己那一關。叫他出來之後，把《夜渡寒江》唱下去。"],
+["","熱騰騰的陳皮紅豆沙放在台口。身影望著空無一人的戲台，慢慢散去。鑼鼓沒有響。"],
+["阿棠","老倌走了？……那我明日，照常收道具。戲棚燒了，戲還在。"]],
+endingNoSoul:[
+["","你始終沒有點香。案子全靠活人的證據破了——阿駿被帶走時，一句話都沒有說。"],
+["阿駿","……師父，對不起。"],
+["","沒有人回答他。只有灰燼在風裡打轉。"],
+["阿玲","天聲叔最後想說什麼，你知道嗎？他怪不怪阿駿？戲班還散不散？"],
+["你","我不知道。死者沒有開口，我不能替他編。"],
+["阿棠","那晚化妝間的爭吵聲……唉。明日照常收道具吧。"],
+["","師父為何護著徒弟、怪不怪他、戲班散不散，沒有人能替顧天聲回答。燒焦的台口，鑼鼓再沒有響過。"]],
+gradeThresholds:[25,18,12],
+canBuyOffering(){ return S.knowFood; },
+offeringLabel(){ return "供品（陳皮紅豆沙）"; },
+offeringWrong(){ return false; },
+askHook(who,t){
+if(t==="food"&&(who==="actress"||who==="props")) knowFood();
+if(t==="birth"&&(who==="boss"||who==="actress"||who==="props")) gainPrep("birth","生辰八字（劇團檔案）");
+if(t==="apprentice_state"&&(who==="actress"||who==="props"))
+addEvidence("heart_sleep","瞓唔着：阿駿多日失眠，偷偷吃安眠藥，凌晨在戲棚練功把自己累垮。");
+if(t==="repertoire"&&(who==="boss"||who==="actress"||who==="props"))
+addEvidence("heart_opera","唔敢唱名劇：阿駿推掉師父教的《夜渡寒江》三場，一聽鑼鼓就臉色發白。");
+if(t==="tablet"&&who==="props") note("阿棠見過阿駿半夜在更衣室燒香——去搜更衣室可能有發現。");
+if(t==="repertoire"&&who==="apprentice") note("阿駿迴避《夜渡寒江》話題，暗示去問阿棠——後台鑼鼓、戲單歸阿棠管。");
+if(t==="headinjury"&&who!=="apprentice") note("死者頭傷有蹊蹺——去取驗屍報告，看傷口和燒傷反應。");
+if(t==="fan") note("師父摺扇在化妝間戲箱，是死者遺物。");
+if(t==="mastercall"&&(who==="boss"||who==="actress"||who==="props")) note("只有阿駿會叫死者「師父」。");
+if(t==="alibi") note(OPERA_SUSPECTS[who].name+"聲稱："+(OPERA_SUSPECTS[who].answers.alibi||""));
+},
+soulHook(t){
+const stage=S.flags.soulDebunkStage||0;
+if(stage>=1&&(CASE_OPERA.soulProtectedTopics.includes(t)||t==="wish")) S.flags["truthTold_"+t]=stage;
+if(t==="apprentice") note("魂魄談起徒弟阿駿，語氣全是維護。");
+if(t==="wish"&&stage>=2) note("死者真心願：叫阿駿認錯，不要再躲；把《夜渡寒江》唱下去。");
+if(t==="wish"&&stage<2) note("死者心願：戲班不要散，阿玲唱下去。");
+},
+// 關鍵話題未拆穿＝大話（soulAnswers 原文）；拆穿後俾真話一部分，
+// 第二次拆穿後俾完整真話。重問真話只俾短版，唔原句重播。
+soulAnswerOverride(t){
+const stage=S.flags.soulDebunkStage||0;
+if(stage<1) return null;
+if(t==="wish"&&stage<2) return null; // 真心願要第二次拆穿先肯講
+const told=S.flags["truthTold_"+t];
+const truth={
+conceal:["……是，我護著阿駿。他是我徒弟，我教了十二年，我不忍心你們把他當殺人犯，才說是班主、說是香燭意外。",
+"我護他，是想他自己認錯，不想他被逼到絕路。你們查到這一步，就讓他自己說出來吧——認了，師父還認他這個徒弟。"],
+who:["……不是班主。那晚來化妝間的，是阿駿。我們吵離團的事，他推了我一下，我撞到枱角。班主不在場，打火機是他散場前落下的。是我護著阿駿，才說是班主。",
+"阿駿推我的時候，眼裡全是驚慌，不是恨。他不是故意的……火是他慌張下放的，他以為我已經死了。"],
+lastperson:["最後見到的是阿駿。他站在化妝間門口，叫我師父，聲音在抖。我們吵了幾句……之後我就倒下了。",
+"他走的時候哭了。後來他又回來，我聽到腳步聲，聞到火水味。他以為我死了，想掩飾。"],
+lastnight:["那晚散場後，阿駿來找我談離團。我不肯放人，話說得重，他推了我，我撞到化妝枱角，倒下去就起不來。",
+"之後好熱，聞到火水味。他回來放火的時候，我還有知覺……只是喊不出聲。不要怪他太深，他是慌了。"],
+fire:["火不是香燭意外。化妝間從不點香燭。火是阿駿放的，他取了火水，想掩飾我撞傷頭的事。",
+"他放火前，在我身邊跪了很久，叫我師父，叫不醒，才慌了手腳。"],
+smell:["……是火水味。那晚我聞到火水味，不是香燭。我說謊，是想護著阿駿。",
+"火水味裡，還有陳皮紅豆沙的香。阿玲買的那碗，我還沒喝完。"],
+wish:["叫阿駿不要再躲。錯了就認，認了，師父還認他這個徒弟。《夜渡寒江》要唱下去。"]};
+if(truth[t]) return (told&&told>=stage)? "……就這些了。我護了他一場，能說的都說了。" : truth[t][Math.min(stage,truth[t].length)-1];
+return null;
+},
+soulProtectedTopics:["who","lastperson","lastnight","fire","smell","conceal"],
+soulRecoil:"魂魄身影猛地晃動，香火亂跳：「不要逼我！我說了是班主，就是班主！」",
+soulScatterText:"香火驟然熄滅——逼得太盡，魂魄散去了，今晚到此為止。他護徒弟的心意，你還未聽完。",
+soulConfronts:{
+lighterlab:{debunk:true,text:"顧天聲（魂）沉默良久：「……打火機沒用過。班主那晚不在化妝間，是我說謊。我只是……不想你們查到他頭上。」"},
+timeline:{debunk:true,text:"顧天聲（魂）身影晃動：「阿駿十點後回過後台……是，他來過。我們吵了幾句。他不是故意的，你們不要逼他太緊。」"},
+autopsy:{debunk:true,text:"顧天聲（魂）摸著頭：「撞傷頭……是，我跌倒撞到化妝枱角。推我的人眼裡全是驚慌，不是恨。香燭意外，是我編的。」"},
+lab_fire:{debunk:true,text:"顧天聲（魂）長嘆：「火水罐指紋是阿駿的……火是他放的。但他以為我已經死了，他是慌了，不是想燒死我。」"},
+fan:{soften:true,text:"顧天聲（魂）伸手摸摺扇：「戲比天大……這把扇，留給阿駿。叫他拿著扇，就要對得起這齣戲。」"},
+heart_tablet:{soften:true,text:"顧天聲（魂）聲音發抖：「他供我牌位？每晚偷偷上香……這孩子，心裡有愧。不要逼他太緊，要讓他自己說出來。」"},
+heart_sleep:{soften:true,text:"顧天聲（魂）嘆氣：「阿駿睡不著……他一閉眼就想起那晚。心結不解，他這輩子都睡不安穩。」"},
+heart_opera:{soften:true,text:"顧天聲（魂）望著戲台：「他不敢唱《夜渡寒江》……鑼鼓一響，他就想起我。叫他唱下去，唱下去就好。」"},
+can:{neutral:true,text:"顧天聲（魂）避開目光：「火水罐……戲棚本來就有。化驗了嗎？沒有化驗，什麼都證明不了。」"},
+lighter:{neutral:true,text:"顧天聲（魂）咬定：「打火機是班主的……你們化驗過沒有？」他似乎在等你拿出更實在的證據。"},
+},
+soulDebunkHook(stage){
+if(stage===1) addEvidence("frag_truth","魂魄真話（部分）：師父承認阿駿那晚來過化妝間，兩人爭執，他跌倒撞傷頭；班主不在場，香燭意外是他護徒弟的大話。");
+if(stage===2){ addEvidence("frag_wish","魂魄真話（完整）：師父說阿駿不是故意推他，火是慌張下放的；他只想阿駿認錯，不要再躲，認了還認他這個徒弟。");
+note("死者真心願：叫阿駿認錯，不要再躲；把《夜渡寒江》唱下去。"); }
+},
+filterTopics(text,out,table){
+if(table===OPERA_TOPICS){
+if(out.includes("apprentice_state")) out=out.filter(id=>id!=="person_apprentice"&&id!=="health");
+if(out.includes("repertoire")||out.includes("tablet")) out=out.filter(id=>id!=="person_apprentice");
+if(out.includes("person_victim")&&out.some(id=>id.startsWith("person_")&&id!=="person_victim")&&
+/(死者|顧天聲|老倌)的?(徒弟|花旦|班主|道具)/.test(text))
+out=out.filter(id=>id!=="person_victim");
+if(out.includes("relationship")||out.includes("birth")||out.includes("food")||
+out.includes("headinjury")||out.includes("fan"))
+out=out.filter(id=>id!=="person_victim");
+if(out.includes("mastercall")&&out.length>1&&!/稱呼|邊個叫|誰叫|點叫|怎麼叫/.test(text))
+out=out.filter(id=>id!=="mastercall");
+if(out.includes("identity")&&out.includes("mastercall")&&!/你叫|稱呼你|你係邊個|你是誰/.test(text))
+out=out.filter(id=>id!=="identity");
+if(out.includes("deathopinion")&&out.includes("alibi")&&/什麼時候死|幾時死|死了多久|死咗幾耐/.test(text))
+out=out.filter(id=>id!=="alibi");
+if(out.includes("challenge")&&out.includes("suspectopinion")&&/邊個講(緊)?大話|誰說謊/.test(text))
+out=out.filter(id=>id!=="challenge");
+return out;
+}
+if(table===OPERA_SOUL_TOPICS){
+if(out.includes("mastercall")&&out.length>1&&!/稱呼|邊個叫|誰叫|叫你/.test(text))
+out=out.filter(id=>id!=="mastercall");
+if(out.includes("greeting")&&out.includes("sound")&&/聽到我|聽唔聽到我/.test(text))
+out=out.filter(id=>id!=="sound");
+if(out.includes("smell")&&out.includes("taste")&&/聞/.test(text))
+out=out.filter(id=>id!=="taste");
+if(out.includes("who")&&out.includes("fire")&&/邊個|誰/.test(text))
+out=out.filter(id=>id!=="fire");
+if(out.includes("howareyou")&&
+out.some(id=>["apprentice","boss","actress","props","family"].includes(id))&&
+!/你還好|你好嗎|你點|你冷|你凍|你累|你攰|你舒/.test(text))
+out=out.filter(id=>id!=="howareyou");
+return out;
+}
+return out;
+},
+};
+
+// 案件 registry CASES 喺 data-case4.js 尾定義（四關齊全後先組裝）
+
+
+/* ===== src/data-case4.js ===== */
+// 《子時問米》v0.9.0 — data-case4.js 第四關《圍村祠堂》案件數據
+// 設計（Kanon 已批准）：五名嫌疑人——外來女婿阿誠被屈、三兄弟合謀殺父
+// 栽贓、看更福伯中立。假證據鏈（阿誠把刀、血衣、三兄弟一致口供）表面
+// 齊全：指控阿誠會成功結案，但評級封頂 C，結局留伏筆，玩家唔知真相。
+// 破綻：口供用字一模一樣、逐個問細節有出入（口供對照，卷宗自動標矛盾）、
+// 刀血方向唔啱、衫血係抹上去、福伯聽到三把聲（要慢慢撬）。
+// 招魂：族長記得三個仔把聲，但家醜唔想揚；出示串供／假證據化驗，
+// 令佢明白屈錯好人，先肯開口（沿用 soulConfronts debunk 兩段真話）。
+// 真結局：指控三兄弟（任一）合謀栽贓＋串供／假證據鐵證，鐵證鏈三環齊
+// 先定案，評級 A/S。行動點 12。氣泡跟第二關起減少規則。
+const HALL_BROTHER_ALIBI = "那晚十一點，我親眼見到阿誠提著刀，從祠堂側門出來，神色慌張。";
+const HALL_SUSPECTS = {
+cheng:{name:"阿誠（外來女婿）", mood:0,
+answers:{
+alibi:"那晚我在村口酒席喝醉了，十點多就回家倒頭大睡，一覺到天亮。我沒有去過祠堂。",
+money:"我入贅陳家，靠打散工過活。岳父疼我，說要分一塊地給我和小梅，我感激都來不及。",
+relationship:"岳父待我如親生子，比三個大舅還疼我。我怎會害他？",
+identity:"我是林阿誠，娶了族長的女兒小梅，入贅陳家五年。",
+person_cheng:"我就是阿誠，外來女婿。",
+person_eldest:"大舅永昌是長子，管村裡的帳。他一向看不起我，說我是外人。",
+person_second:"二舅永盛做生意，欠了一身債，常常回來向岳父要錢。",
+person_third:"三舅永康最年輕，什麼都聽兩個哥哥的。",
+person_brothers:"三個大舅……他們三兄弟那晚說的話，我一句都不信。",
+person_watchman:"福伯看祠堂三十年，老實人。他那晚一定聽到什麼，只是不敢說。",
+person_victim:"岳父陳滿堂，陳氏族長，72歲。祠堂和祖地，都是他一個人守著的。",
+lastseen:"最後見岳父是那晚酒席上，他拍著我的肩說，地分給我和小梅，叫我好好過日子。",
+deathopinion:"岳父是被人害死的，我不信什麼意外。但兇手不是我。",
+suspectopinion:"誰害岳父我不敢亂說。但我把刀、我件衫，怎會出現在祠堂？我那晚醉到人事不省。",
+testimony:"三兄弟說的話一字不差——三個人親眼見到同一件事，怎會連用字都一樣？你逐個問他們細節。",
+detail_time:"我幾點入祠堂？我根本沒入過。那晚我醉倒在家，鄰居都聽到我打鼾。",
+detail_clothes:"我那晚穿什麼？酒席上穿的藍色恤衫。血衣那件，我放在家裡的櫃子，幾天沒穿過。",
+detail_knife:"我把柴刀平時放在屋後柴房，誰都能拿。那晚我醉了，刀怎會自己走到祠堂？",
+knife:"那把柴刀是我的，刀柄刻著「誠」字。但我那晚沒碰過它——有人從我家柴房拿走的。",
+shirt:"血衣是我的舊恤衫，放在櫃子裡。我身上沒有傷，血怎會沾上去？是有人抹上去的。",
+will_land:"岳父想改遺囑，把祠堂後面那塊地分給我和小梅。三個大舅知道後，臉色都很難看。",
+witness:"我醉倒在家，什麼都沒聽到。福伯整晚在祠堂，他聽到的比我多。",
+drunk:"那晚酒席，我喝了大半瓶米酒，回家倒頭就睡，鄰居說鼾聲大得隔牆都聽到。",
+health:"岳父身體硬朗，72歲還自己打理祠堂。他不是病死的。",
+birth:"岳父生辰寫在族譜裡，農曆三月初八。祠堂神枱下就放著族譜。",
+food:"岳父最愛臘味飯，要臘腸臘肉一起蒸，飯焦香脆。他每逢初一十五都叫我陪他吃。",
+hallkey:"祠堂鎖匙只有岳父和福伯有，我沒有。我連祠堂門都開不了，怎入去殺人？",
+},
+challenge:"我沒有殺人！我那晚醉倒在家，你們去問鄰居！",
+evasive:"這些事……我真的不知道。",
+off:["你也覺得是我做的？","我老婆還在等我消息。","……隨便你問。"]},
+eldest:{name:"陳永昌（長子）", mood:0,
+answers:{
+alibi:HALL_BROTHER_ALIBI,
+money:"村裡的帳是我管的。祖地是陳家的根，怎能分給外姓人？父親一時糊塗。",
+relationship:"父親是族長，我是長子。我們父子……為祖地的事，吵過幾次。",
+identity:"我是陳永昌，陳氏長子，村裡的帳房。",
+person_cheng:"阿誠是外來女婿，入贅五年。父親被他哄得團團轉，連祖地都想分給他。",
+person_eldest:"我就是永昌，長子。",
+person_second:"二弟永盛做生意欠債，父親為他還過兩次。",
+person_third:"三弟永康年輕，沒什麼主見。",
+person_brothers:"我們三兄弟一條心，守著陳家祖業。",
+person_watchman:"福伯看祠堂三十年，老了，眼花耳背，他說的話作不得準。",
+person_victim:"父親陳滿堂是族長，守祠堂守了一輩子。",
+lastseen:"最後見父親是那晚酒席散後，他回祠堂上香，我送他到門口就走了。",
+deathopinion:"父親是被阿誠害死的。刀是他的，衫有血，我們三兄弟都見到他從側門出來。",
+suspectopinion:"兇手就是阿誠。他想分祖地，父親改主意，他就下毒手。",
+testimony:"我們三兄弟說的一樣，因為我們見到的是同一件事。真話就是這樣。",
+detail_time:"阿誠十一點整入祠堂，我看得很清楚，祠堂的鐘剛敲完。",
+detail_clothes:"阿誠那晚穿黑衫，黑漆漆的，沾了血也看不出來。",
+detail_knife:"阿誠右手提著刀，刀尖向下，血還在滴。",
+knife:"刀是阿誠的柴刀，刀柄刻著他的名字，在神枱邊找到，人贓並獲。",
+shirt:"血衣在阿誠家搜出來，血跡未乾。不是他做的，血怎會在他衫上？",
+will_land:"父親想分地給阿誠，是老糊塗。祖地分給外姓人，列祖列宗都不會答應。",
+witness:"我親眼見到阿誠從側門出來，還要什麼目擊？福伯老了，他聽錯了。",
+drunk:"阿誠說他醉倒在家？裝醉誰不會。他提著刀出來的時候，步子穩得很。",
+health:"父親身體一向好。不是病死，是被人害死。",
+birth:"父親生辰農曆三月初八，族譜寫得清清楚楚。問來做什麼？",
+food:"父親愛吃臘味飯。這些小事，問阿誠吧，他最會哄父親開心。",
+hallkey:"祠堂鎖匙父親一把、福伯一把。阿誠那晚是從側門出來的，側門不用鎖匙，推開就是。",
+},
+challenge:"我們三兄弟都見到了，你不信我們，信一個外人？",
+evasive:"這件事我說過了，不想再說。",
+off:["你是不是收了阿誠的好處？","陳家的事，輪不到外人管。","……"]},
+second:{name:"陳永盛（二子）", mood:0,
+answers:{
+alibi:HALL_BROTHER_ALIBI,
+money:"我做生意欠了些債，但和父親的死無關。祖地賣了，我的債就清了——但我沒想過害父親。",
+relationship:"父親偏心阿誠，我心裡不服。親生子比不上外來女婿，換你你服不服？",
+identity:"我是陳永盛，陳家二子，做建材生意。",
+person_cheng:"阿誠入贅五年，哄得父親要分地給他。我們三兄弟，誰不氣？",
+person_eldest:"大哥永昌管帳，村裡的事他說了算。",
+person_second:"我就是永盛，二子。",
+person_third:"三弟永康，什麼都聽大哥的。",
+person_brothers:"我們三兄弟那晚都在村裡，見到的都一樣。",
+person_watchman:"福伯？他那晚喝了酒，睡死了，什麼都沒聽到。",
+person_victim:"父親是族長，一輩子守著祠堂和祖地。",
+lastseen:"最後見父親是酒席上，他說要改遺囑，我氣得先走了。",
+deathopinion:"父親死在祠堂，刀是阿誠的，衫有血，還用問嗎？",
+suspectopinion:"阿誠為了地殺人，證據齊全，你們還查什麼？",
+testimony:"口供一樣有什麼奇怪？我們見到同一件事，說法自然一樣。",
+detail_time:"阿誠十一點二十分入祠堂。我記得，因為那時村口的狗叫了。",
+detail_clothes:"阿誠那晚穿白衫，白衫上的血，遠遠就看見了。",
+detail_knife:"阿誠左手提著刀，刀上全是血。",
+knife:"柴刀是阿誠的，在神枱邊找到。殺人刀就是這把。",
+shirt:"血衣是阿誠的，血還未乾透。他殺了人，衫怎會沒血？",
+will_land:"父親要把地分給阿誠，我們三兄弟一分都少了。這口氣，誰吞得下？",
+witness:"福伯那晚睡死了，他什麼都沒聽到。你不要聽他亂說。",
+drunk:"阿誠裝醉罷了。真醉的人，提得起刀嗎？",
+health:"父親身體好得很。他的死，不是意外。",
+birth:"父親生辰農曆三月初八。族譜在祠堂，你自己去看。",
+food:"父親愛吃臘味飯，臘腸要切厚片。阿誠常陪他吃，哄得他開心。",
+hallkey:"鎖匙在父親和福伯手上。側門不用鎖匙——阿誠就是從側門走的。",
+},
+challenge:"證據齊全，你還懷疑我們三兄弟？",
+evasive:"我說過了，你自己去查。",
+off:["我生意還有一堆事。","你問完了沒有？","……"]},
+third:{name:"陳永康（三子）", mood:0,
+answers:{
+alibi:HALL_BROTHER_ALIBI,
+money:"我沒什麼錢，靠大哥二哥接濟。祖地分了，我也有一份……父親卻想分給阿誠。",
+relationship:"父親最疼小梅和阿誠。我們三兄弟，他總是罵得多。",
+identity:"我是陳永康，陳家三子，在村裡打散工。",
+person_cheng:"阿誠是姐夫。父親疼他，比疼我們還多。",
+person_eldest:"大哥永昌是長子，家裡的事他做主。",
+person_second:"二哥永盛欠債，常常回來要錢。",
+person_third:"我就是永康，三子。",
+person_brothers:"大哥二哥說什麼，我就跟著說什麼……我們見到的都一樣。",
+person_watchman:"福伯看祠堂很久了，他那晚……他什麼都沒說，你不要問他了。",
+person_victim:"父親是族長，祠堂是他一手打理的。",
+lastseen:"最後見父親是酒席散後，他叫我早點休息，自己回祠堂上香。",
+deathopinion:"父親……是阿誠做的。刀和血衣都在，還有我們三兄弟作證。",
+suspectopinion:"兇手是阿誠。大哥二哥都這樣說。",
+testimony:"口供一樣……因為我們見到同一件事。大哥說，真話就是這樣。",
+detail_time:"阿誠十一點四十分才出來……入祠堂是幾點，我記不清了，大概十一點吧。",
+detail_clothes:"阿誠那晚穿格仔衫……我記得是格仔的。",
+detail_knife:"阿誠把刀藏在衫裡面，鼓起一塊，我看見了。",
+knife:"刀是阿誠的柴刀，在神枱邊。姐夫他……唉。",
+shirt:"血衣在阿誠家找到。血……血是父親的吧。",
+will_land:"父親想分地給姐夫和姐姐。大哥說，祖地不能分給外姓人。",
+witness:"福伯那晚在祠堂……他聽到什麼，我不知道。你去問他吧，他不會說的。",
+drunk:"姐夫那晚喝了很多，酒席上我見他臉都紅了。之後……大哥說他是裝醉。",
+health:"父親身體好，祠堂的香都是他自己上的。",
+birth:"父親生辰農曆三月初八，族譜有寫。",
+food:"父親愛吃臘味飯，要有飯焦。姐夫常陪他吃。",
+hallkey:"鎖匙……大哥說側門不用鎖匙，推開就入到去。",
+},
+challenge:"大哥二哥都說是阿誠，你為什麼不信？",
+evasive:"我……我不知道，你問大哥吧。",
+off:["我什麼都不知道。","不要再問我了。","……"]},
+watchman:{name:"福伯（祠堂看更）", mood:0,
+answers:{
+alibi:"那晚我守祠堂，十一點多聽到裡面有動靜，我年紀大，腿腳慢，趕到時人已經走了。",
+money:"我看祠堂三十年，族長每月給我一點工錢。錢的事，我不懂。",
+relationship:"族長待我如兄弟，三十年了。他走了，祠堂就剩我一個老頭。",
+identity:"我是福伯，祠堂看更，守了三十年。",
+person_cheng:"阿誠是好孩子，孝順，陪族長吃飯下棋。他怎會殺族長……我不敢亂說。",
+person_eldest:"永昌是長子，管帳，脾氣硬。族長為祖地的事，和他吵過幾次。",
+person_second:"永盛欠債，常常回來要錢，族長為他操碎了心。",
+person_third:"永康老實，沒主見，兩個哥哥說什麼他做什麼。",
+person_brothers:"三兄弟……唉，家家有本難念的經，我一個看更的，不敢多嘴。",
+person_watchman:"我就是福伯，看更的。",
+person_victim:"族長陳滿堂，守祠堂一輩子。祖地、族譜、神枱，都是他的命。",
+lastseen:"最後見族長是那晚十點半，他回祠堂上香，叫我早點休息，說今晚不用守太晚。",
+deathopinion:"族長死得冤。誰做的……我不敢說，說了，我在村裡就住不下去了。",
+suspectopinion:"誰可疑我不敢亂講。你們查證據吧，證據不會說謊……唉，證據也會被人擺。",
+testimony:"三兄弟口供一字不差……三個人，怎會連說話的用字都一樣？我老了，不敢多嘴。",
+detail_time:"阿誠幾點入祠堂？我沒見到阿誠入祠堂。我只聽到裡面有人說話……幾把聲，我記不清了。",
+detail_clothes:"阿誠穿什麼衫我沒看見。那晚我根本沒見到阿誠。",
+detail_knife:"刀怎會在神枱邊……族長生前最忌諱利器上神枱。誰放的，我不敢說。",
+knife:"那把柴刀是阿誠的，沒錯。但刀怎會出現在神枱邊，族長最忌諱這個。",
+shirt:"血衣我沒見過。阿誠那晚醉倒在家，鄰居都聽到他打鼾，這事全村都知道。",
+will_land:"族長想分一塊地給阿誠和小梅，遺囑草稿都寫好了。三兄弟知道後，來祠堂吵過。",
+witness:"那晚我聽到祠堂裡有人說話，聲音壓得很低……幾把聲，我老了，記不清了。你不要逼我——查到實據，我才敢講。",
+drunk:"阿誠那晚喝醉了，回家倒頭大睡，鼾聲隔牆都聽到。醉成這樣，怎提得起刀？",
+health:"族長身體硬朗，每早上香掃地。他不是病死的。",
+birth:"族長生辰農曆三月初八，族譜寫著，就在神枱下。",
+food:"族長最愛臘味飯，臘腸臘肉一起蒸，要飯焦。初一十五，他叫阿誠陪他吃。",
+hallkey:"祠堂鎖匙我一把，族長一把，三十年都是這樣。那晚側門有沒有鎖好……我記不清了。你查到實據，再來問我。",
+},
+challenge:"我一把年紀，說謊圖什麼？我只是……不敢說。",
+evasive:"唉……我老了，記不清了。空口講我不敢——你查到實據，再來問我，我才敢開口。",
+off:["年輕人，問話要有禮貌。","我還要掃祠堂。","唉……"]},
+};
+const HALL_TOPICS = [
+["challenge",/講大話|說謊|唔信|不信|老實講|老實交代|扮嘢|報警|心虛|手震|講真話|坦白|你殺|殺咗|殺人|是不是你做|係咪你做|你做嘅|認唔認|認罪|招供|自首|栽贓|嫁禍|屈人|屈阿誠/],
+["testimony",/口供|供詞|串供|一致|用字|一字不差|一模一樣|對口供|夾口供|對過口供|夾埋嚟講|夾埋講|邊個教你咁講|邊個教你講|教你咁講|串埋|夾定嚟講|講法一樣|說法一樣/],
+["detail_time",/(阿誠|姐夫|女婿).*(幾點|什麼時候|幾時|時間).*(入|進|出|祠堂)|(幾點|什麼時候|幾時).*(見到|看到|見).*(阿誠|姐夫)|阿誠.*幾點|入祠堂.*幾點/],
+["detail_clothes",/(阿誠|姐夫).*(穿|著|衫|衣服|恤衫)|(穿|著).*(什麼|咩|哪件).*(衫|衣服)|黑衫|白衫|格仔衫/],
+["detail_knife",/(阿誠|姐夫).*(提|拿|拎|藏).*(刀)|刀.*(左手|右手|刀尖|藏)|邊隻手.*刀|哪隻手.*刀/],
+["knife",/柴刀|把刀|兇刀|刀柄|利器/],
+["shirt",/血衣|血衫|衫.*血|衣服.*血|恤衫/],
+["will_land",/遺囑|分地|祖地|分給|分俾|改遺囑|地契|分家|啲地點分|地點分|點分啲地|點樣分地|俾外人攞走|外人攞走|俾外人|邊個分到地|地分俾邊個/],
+["hallkey",/鎖匙|鑰匙|祠堂門|邊個有匙|邊個開門|開祠堂/],
+["witness",/目擊|親眼|聽到.*(聲|什麼|乜|說話|爭吵)|聽見|幾把聲|幾個人.*聲|聲音|動靜|見到.*(入|進|走|離開)|有冇見到|見唔見到|咩都話唔記得|乜都話唔記得|咩都唔記得|乜都唔記得|守夜瞓着|守夜瞓著|守夜瞓|瞓着咗|瞓著咗|係咪瞓咗/],
+["drunk",/醉|飲酒|喝酒|米酒|打鼾|鼾聲|酒席|幾多酒|多少酒|飲咗幾多|喝了多少|幾醉|醉到咩程度|飲到點/],
+["person_cheng",/阿誠|林阿誠|女婿|姐夫|入贅|贅婿|上門女婿/],
+["person_eldest",/永昌|長子|大舅|大哥/],
+["person_second",/永盛|二子|二舅|二哥/],
+["person_third",/永康|三子|三舅|三弟/],
+["person_brothers",/三兄弟|三個仔|三個兒子|三個大舅/],
+["person_watchman",/福伯|看更/],
+["person_victim",/陳滿堂|滿堂|族長是誰|死者是誰|對族長.*(了解|認識|看法|印象)|了解族長/],
+["identity",/你是誰|你係邊個|係邊個|乜水|你叫什麼|叫咩名|名字|身份|報上名|稱呼你|幾多歲|幾歲|做.*幾耐/],
+["lastseen",/最後.*見|上次見|對上一次|幾時見|什麼時候見|最後.*講|最後.*傾|碰面|傾偈/],
+["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|俾人害|被人害|什麼時候死|幾時死|點解死|為何死|點樣死|枉死|冤死|謀殺|他殺|自殺/],
+["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個做|誰做的|邊個落手/],
+["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|在哪裡|在哪|何處|何方|幾點|離開|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|做過啲乜|做過什麼|做了什麼|喺邊|去邊|到邊/],
+["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|人工|債務|還清|帳目|賬目|手頭緊|借錢|借咗/],
+["relationship",/關係|感情|鬧過?交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|交情|反面|決裂|鬧翻|唔和|不和/],
+["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|族譜/],
+["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|最愛|啱食|喜好|嗜好|興趣|臘味飯|鍾意飲|喜歡喝|愛喝|飲乜|喝什麼/],
+];
+const HALL_SOUL_TOPICS = [
+["greeting",/你好(?![嗎吗])|在嗎|喺唔喺度|聽到我|聽唔聽到我|喂|族長先生|記唔記得我|記得我嗎/],
+["goodbye",/再見|安息|一路好走|保重|好好休息|瞓個好覺/],
+["howareyou",/還好嗎|你好嗎|你點呀|你點啊|你而家點|你現在怎樣|你而家點樣|你好唔好|舒唔舒服|冷唔冷|凍唔凍|累唔累|攰唔攰/],
+["conceal",/家醜|唔肯講|不肯說|瞞住|瞞著|隱瞞|有嘢瞞|有事瞞|唔講真話|講大話|說謊|講真話|講實話|係咪真|是不是真的|是真的嗎|真唔真|揚出去|唔好揚|護住|包庇/],
+["sons",/永昌|永盛|永康|三個仔|三個兒子|三兄弟|你個仔|你的兒子|兒子們/],
+["cheng",/阿誠|女婿|姐夫/],
+["watchman",/福伯|看更/],
+["family",/家人|老婆|妻子|太太|小梅|女兒|媽媽|母親|屋企人|仔女/],
+["lastperson",/最後.*(見|見到|嚟|來)|見到.*(誰|邊個)|誰來過|邊個嚟過|有人來過|有人嚟過|邊個入嚟|誰進來|邊個喺度|誰在場|邊個嚟搵|誰來找|嚟搵你|來找你|有冇人嚟|邊個搵你/],
+["lastnight",/那晚|嗰晚|當晚|最後一晚|死嗰晚|出事.*晚|臨死前|死之前|發生咩事|發生什麼事|發生了什麼/],
+["voices_soul",/聽到.*(聲|聲音|邊個|誰)|幾把聲|把聲|聲音|聽見|邊個.*講|誰.*說話|爭吵聲/],
+["smell",/聞到|聞唔聞|氣味|香味|香氣|臭味|陣味|咩味.*聞|香火味|酒味|血腥/],
+["sight",/看見|見到|睇到|人影|身影|燈光|光線|眼前|畫面|神枱/],
+["taste",/脷|味道|臘味|喝|飲|舌|入口|吞|飯焦/],
+["sound",/靜|聲|聽到|聽見|聲音|響|動靜|腳步|鐘聲|敲鐘/],
+["feeling",/感受|疼痛|痛|辛苦|死亡|死前|胸口|心口|胸|頭暈|暈|呼吸|喘|唞唔到氣|發麻|手腳|刺|傷口|刀傷/],
+["fear",/害怕|驚唔驚|恐懼|怕唔怕|怕不怕|怕嗎|驚嗎|驚乜|怕什麼|驚什麼|最驚|最怕/],
+["forgive",/原諒|怪唔怪|怪不怪|怪他|怪佢|恨唔恨|恨不恨|恨他|嬲唔嬲|生氣嗎|怨恨|嬲邊個|嬲過/],
+["wish",/交代|心願|遺憾|放不下|放唔低|牽掛|想說|想講|未了|遺言|有咩想講|想同.*講/],
+["who",/搞鬼|背後|兇手|誰殺|誰害|邊個殺|邊個害|落手|入過嚟|邊個做|誰做的|邊個刺|誰刺|邊個屈|誰陷害|栽贓|嫁禍/],
+["timeline",/幾點|上香|作息|日常|平時.*做|一日.*點過|開門|關門/],
+["seal_soul",/印章|族長印|遺物|個印/],
+["land_soul",/祖地|遺囑|分地|分給|分俾|財產|留給|留俾|點分|點處理|地契/],
+["village",/圍村|村裡|祠堂|陳氏|族人|街坊/],
+["health_soul",/身體|心臟|病|血壓|醫生|醫院/],
+["food_soul",/臘味飯|愛吃|鍾意食|喜歡吃|喜好|供品|肚餓|餓唔餓|飯焦/],
+["past",/以前|從前|小時候|年輕|回憶|後生|細個|當年|守祠堂|做族長/],
+["thanks",/謝謝|多謝|感激|辛苦你|唔該/],
+["afterlife",/這裡是哪|邊度|哪裡|天堂|地府|投胎|來世|走唔走|離開|死後|死咗之後|另一個世界|去邊度|去哪裡/],
+["identity_soul",/你是誰|你叫什麼|你叫咩名|名字|你係邊個/],
+];
+// 關鍵話題未拆穿前係迴避：記得三個仔把聲，但家醜唔想揚，唔肯講名。
+// 出示串供／假證據化驗，令佢明白屈錯好人，soulAnswerOverride 先俾真話。
+const HALL_SOUL_ANSWERS = {
+greeting:["……聽到。祠堂的香煙，還未散。坐吧。","你點了香……是族裡的人叫你來的？"],
+goodbye:["……多謝你送我。祠堂的燈，幫我看著，不要熄。","走啦。小梅那邊，替我說一聲：不要哭。"],
+howareyou:["冷。神枱前的風好冷。香煙到的地方，暖一點。","胸口……不痛了。就是心裡堵著一件事，放不下。"],
+conceal:["家醜……不要揚出去。死人帶走的事，就讓它帶走吧。",
+"……不要逼我。我說了，陳家就散了。不說……唉。",
+"我護的是陳家的臉面。你查到什麼，就憑證據說話，不要問我。"],
+sons:["我的三個仔……不要提他們。提起來，心口就痛。",
+"永昌、永盛、永康……我教了他們一輩子做人。他們……唉，不要問了。"],
+cheng:["阿誠……那孩子孝順，陪我吃臘味飯，下棋讓我三子。他……唉。",
+"阿誠沒有……不要問了。族裡的事，死人帶走。"],
+watchman:["福伯守祠堂三十年，老實人。那晚他聽到的……他不敢說，你不要逼他。",
+"福伯每晚陪我上香。他這個人，怕事，但心不壞。"],
+family:["小梅是我女兒，嫁給阿誠，我放心。她現在……一定哭得很傷心。",
+"老婆走得早。她說我這輩子，只懂守祠堂。現在，祠堂也守不住了。"],
+lastperson:["最後見到誰……不要問了。那幾張臉，我不想再看。",
+"……上香的時候，有人進來。臉我看得很清楚，但我不想說出來。"],
+lastnight:["那晚我回祠堂上香，想著遺囑的事。之後……胸口一涼，就什麼都不知道了。",
+"不要問那晚了。家醜，揚出去，陳家列祖列宗都沒臉。"],
+voices_soul:["我聽到聲音……幾把聲，很熟，熟得心口痛。不要逼我說是誰。",
+"爭吵聲，壓得很低，說的是祖地。那些聲音，我聽了幾十年。"],
+smell:["香火味……還有酒味。酒席的酒，沾在誰的衫上，飄進祠堂。",
+"臘味飯的香。供桌上那碗，是熱的，我聞到了。"],
+sight:["神枱的燈一格一格暗下去。門口有影子晃過……不止一個影子。",
+"最後看見的，是列祖列宗的牌位。燈熄之前，它們望著我。"],
+taste:["臘味飯……臘腸臘肉一起蒸，飯焦香脆。供桌上那碗，我嚐到了。",
+"鹹香裡帶一點酒香。阿誠陪我吃的那碗，總是這個味道。"],
+sound:["祠堂的鐘敲了。然後有人說話，聲音很急……我聽不清，也不想聽清。",
+"腳步聲，踩在祠堂的石板上，不止一個人。",
+"最後的聲音，是自己的呼吸。一下，兩下……停了。"],
+feeling:["胸口一涼……想喊人，喊不出聲。手腳不聽使喚。",
+"不痛。是涼，是沉。好像整個人往石板地沉下去。"],
+fear:["不怕死……怕陳家散，怕好人被冤枉，怕列祖列宗沒臉。",
+"怕祠堂的燈熄了，再沒有人上香。"],
+forgive:["我不怪任何人……尤其不要怪阿誠，他什麼都沒做。",
+"原諒說不上。只希望他們……希望他們過得了自己那一關。"],
+wish:["祠堂的燈不要熄。族譜要有人守。阿誠和小梅……好好過日子。",
+"就這些了。說完，心裡輕了一點。"],
+who:["不要問是誰。家醜……我說了，陳家就散了。",
+"兇手……你們憑證據查吧。證據查到哪裡，就是哪裡，不要問我。",
+"……阿誠沒有殺我。這句，我只能說到這裡。"],
+timeline:["每晚十點半回祠堂上香，十一點關門。守了一輩子，都這樣。",
+"清早掃地，上香，開祠堂門。族裡的大小事，都在這裡解決。"],
+seal_soul:["族長印跟了我四十年，蓋過族譜，蓋過地契。不要賣，留給小梅。",
+"個印是父親傳給我的。拿著它，就要對得起陳家。"],
+land_soul:["祖地是陳家的根。我想分一塊給阿誠和小梅，讓他們有個家……就這樣，吵翻了天。",
+"遺囑草稿寫好了，還沒蓋印。現在……唉。"],
+village:["陳氏圍村三百年，祠堂是根。根斷了，人就散了。",
+"村裡的人都姓陳。家醜揚出去，全村都沒臉。"],
+health_soul:["我的身體一向硬朗，72歲還自己上香掃地。那晚，胸口特別涼。",
+"醫生叫我少操心族裡的事，我不聽。祠堂是命，戒不了。"],
+food_soul:["臘味飯……臘腸臘肉一起蒸，要飯焦。供桌上那碗，我聞到了。",
+"飯焦要香脆，臘腸要切厚片。涼了，就不是那回事了。"],
+past:["年輕時，我跟父親守祠堂……一句一句，捱過四十年。",
+"最窮的時候，一碗臘味飯全家分。現在……唉。",
+"父親說，祠堂的燈不能熄，熄了，祖先就找不到回家的路。"],
+thanks:["……謝謝你，肯聽一個死人說話。","你不怕我，我已經很感激。香燒完，就送我走吧。"],
+afterlife:["這裡好冷……香燒完，我就要走了。不要留我太久。",
+"前面有光。老婆在那邊等我……她說臘味飯還熱著。"],
+identity_soul:["我是陳滿堂……陳氏族長。","陳滿堂。守了這個祠堂一輩子。"],
+};
+const HALL_SOUL_FADE = [
+"……就這些了。那段記憶，香煙裡只剩這麼多。",
+"再問下去，只剩祠堂的鐘聲。換一件事問我吧。",
+"……我說過了。死人的記性，就這麼一點。",
+];
+const HALL_SOUL_VAGUE = [
+"……聽不清楚。祠堂的風好大……",
+"香煙散了散。他好像沒聽懂，望著神枱出神。",
+"……嗯？聲音傳到這邊，已經碎了。",
+"他搖了搖頭，手指在膝上慢慢敲，像在數牌位。",
+];
+const HALL_SEARCHES = [
+{id:"hall",label:"搜祠堂現場（2點）",cost:2,run(){
+addEvidence("knife","阿誠柴刀：神枱邊找到的柴刀，刀柄刻著「誠」字，刀上有血。");
+gainPrep("relic","遺物（族長印章）");
+gainPrep("birth","生辰八字（族譜）");
+say("助手","祠堂神枱邊有阿誠的柴刀，神枱下有族譜和族長印章。");}},
+{id:"chenghome",label:"搜阿誠屋企（1點）",cost:1,run(){
+addEvidence("shirt","阿誠血衣：阿誠家櫃子裡搜出的舊恤衫，衫上有血跡。");
+addEvidence("drunk_witness","鄰居證詞：阿誠那晚醉倒在家，鼾聲大得隔牆都聽到，整晚沒有出門的動靜。");
+say("助手","阿誠家搜出血衣。鄰居說他那晚醉到打鼾，整晚沒出過門。");}},
+{id:"labknife",label:"化驗柴刀（1點）",cost:1,need:"knife",needMsg:"要先取得柴刀證物才能化驗。",run(){
+addEvidence("knifelab","柴刀化驗：血只沾在刀尖邊緣，方向與刺入相反，刀身被擦拭過——這把刀不是這樣沾血的。");
+say("助手","化驗出來了——刀上的血方向不對，像是事後沾上去的。");}},
+{id:"labshirt",label:"化驗血衣（1點）",cost:1,need:"shirt",needMsg:"要先取得血衣證物才能化驗。",run(){
+addEvidence("shirtlab","血衣化驗：血跡是抹上去的，沒有濺射痕，血還壓在摺痕之上——穿著的人沒有沾過血。");
+say("助手","衫上的血是抹上去的，不是濺上去的。");}},
+{id:"study",label:"搜族長書房（1點）",cost:1,run(){
+addEvidence("will","遺囑草稿：族長親筆草稿，想把祠堂後那塊地分給阿誠和小梅，只差蓋印。");
+say("助手","遺囑草稿在書房——族長真的想分地給阿誠。");}},
+{id:"watchlog",label:"查祠堂更簿（1點）",cost:1,run(){
+addEvidence("log_torn","祠堂更簿：出事那晚那一頁被撕走，撕口很新。福伯的更簿，三十年從未缺頁。");
+say("助手","更簿缺了一頁，撕口很新。有人不想讓人知道那晚的紀錄。");}},
+{id:"courtyard",label:"祠堂天井踩點（1點）",cost:1,run(){
+gainPrep("place","招魂地點（祠堂天井）");
+say("助手","天井背風，神枱的香煙聚得住，適合開壇。");}},
+];
+const HALL_PREP = {birth:"死者生辰八字",relic:"死者遺物（族長印章）",offering:"供品（須先知道死者喜好）",place:"招魂地點踩點（祠堂天井）"};
+const HALL_HINTS = [
+"助手：先逐個問五人的去向，再搜祠堂現場。刀和血衣都要化驗，不要急著指控——證據齊全，不代表證據是真的。",
+"助手：同一條問題，逐個問三兄弟，卷宗會自動對照口供。福伯不想得罪人，手上有實據才撬得開他的口。供品喜好問阿誠或福伯。",
+"助手：真相路線——口供矛盾、血跡化驗、福伯證詞或魂魄真話，三環齊全才指控三兄弟合謀栽贓。招魂時出示串供或化驗證據，令族長明白有人被冤枉，他才肯開口。",
+];
+const CASE_HALL = {
+id:"hall", title:"《圍村祠堂》", level:"第四關",
+subtitle:"第四關《圍村祠堂》· 白天查活人，夜晚問死者 · 純本地運行，無需登入",
+actionPoints:12, soulName:"陳滿堂（魂）",
+suspects:HALL_SUSPECTS, topics:HALL_TOPICS, soulTopics:HALL_SOUL_TOPICS,
+soulAnswers:HALL_SOUL_ANSWERS, soulFade:HALL_SOUL_FADE, soulVague:HALL_SOUL_VAGUE,
+searches:HALL_SEARCHES, prep:HALL_PREP, hints:HALL_HINTS,
+coldOpen:"23:58，圍村祠堂天井。神枱的燈忽明忽暗，一縷殘響未散：「……家醜……不要揚出去……阿誠佢……」香煙隨即潰散——這不是正式招魂，只是殘響，不構成證據。",
+intro:[
+"殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。",
+"陳氏族長陳滿堂，72歲，那晚死在祠堂神枱前，胸口有刀傷。嫌疑人五名：外來女婿阿誠、族長三個兒子永昌永盛永康、祠堂看更福伯。阿誠的柴刀在現場，血衣在他家搜出，三兄弟一致指證他那晚提刀從側門出來——證據表面上，已經齊全。"],
+startSys:"行動點 12，嫌疑人 5 名，要分配問誰、搜哪裡。指控最多 2 次；鐵證鏈未齊的指控不扣次數。唔招魂可以破案。",
+askPlaceholder:"自由輸入問題…例如：你當晚去了哪裡？阿誠幾點入祠堂？",
+soulPlaceholder:"自由問死者…例如：那晚你聽到了什麼聲音？你有什麼心願？",
+chips:{
+cheng:["你當晚去了哪裡？"],
+eldest:["你當晚去了哪裡？"],
+second:["你當晚去了哪裡？"],
+third:["你當晚去了哪裡？"],
+watchman:["你聽到了什麼？"]},
+bubbles:["當晚去了哪裡？"],
+// 第二關起減少氣泡：問魂只顯示 2 條，池只留非關鍵起手式
+soulChipShow:2,
+soulChips:[
+["你有什麼心願？","wish"],["你年輕時是怎樣守祠堂的？","past"],
+["圍村還好嗎？","village"],["死後那邊是怎樣的？","afterlife"]],
+soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（聲音、氣味）、身邊的人（阿誠、三個兒子、福伯）和放不下的心願——換個方向問，或點選建議問題。",
+ritualMsgs:["在天井擺好三炷清香，香煙筆直。","硃砂寫下死者八字，壓在族長印之下。","搖鈴唸請魂咒，鈴聲混著香火氣味。"],
+summonText:"子時。香煙筆直上升，天井溫度降了下來。一個身影站在神枱前，背對著你，望著列祖列宗的牌位。",
+soulGreeting:"……祠堂的燈，還亮著嗎？香……是誰點的？",
+confronts:{
+"eldest:collusion":"永昌臉色一變：「細節記錯有什麼奇怪？我們見到的是同一件事！」他越說越急，反而露了餡。",
+"second:collusion":"永盛手震：「十一點二十分……我記錯了不行嗎？你不要亂來！」",
+"third:collusion":"永康哭了出來：「大哥叫我們這樣說的……我什麼都不知道，我只是跟著說！」",
+"eldest:samewords":"永昌咬牙：「用字一樣又怎樣？真話就是這樣說的！」",
+"eldest:knifelab":"永昌呆住：「刀血方向不對……化驗說的？我不知道，我什麼都不知道！」",
+"eldest:shirtlab":"永昌臉色發白：「衫血是抹上去的？那是阿誠自己抹的，想洗脫嫌疑！」",
+"eldest:will":"永昌冷笑：「遺囑草稿沒蓋印，不算數。祖地是陳家的，誰也分不走。」",
+"eldest:frag_truth":"永昌崩潰：「父親……他聽到我們的聲音？他什麼都知道？」",
+"eldest:frag_full":"永昌跪下：「父親都說了……是我，是我先動的手。不要再問了。」",
+"second:will":"永盛急道：「父親分地給外人，我欠的債誰還？我氣是氣，但我沒殺他！」",
+"cheng:knife":"阿誠搖頭：「刀是我的，但我那晚醉倒在家。有人從柴房拿走我的刀，放在神枱邊。」",
+"cheng:shirt":"阿誠苦笑：「血衣放在櫃子裡幾天沒穿。血是誰抹上去的，你去化驗就知道。」",
+"watchman:collusion":"福伯長嘆一聲：「三兄弟口供一字不差，細節又對不上……我那晚聽到的，是三把聲，不是阿誠一把。永昌、永盛、永康，三兄弟都在祠堂裡吵祖地。」",
+"watchman:samewords":"福伯低頭：「三個人連用字都一樣……我那晚聽到的，是三把聲，三兄弟都在祠堂裡。阿誠根本沒來過。」",
+"watchman:log_torn":"福伯眼眶紅了：「更簿那一頁，是永昌撕的。他叫我不要多嘴，說陳家的事輪不到我管。那晚祠堂裡，是三兄弟的聲音。」",
+"watchman:knifelab":"福伯嘆氣：「刀血是假的……那我也不瞞了。那晚我聽到三把聲，是三兄弟在祠堂裡吵，阿誠沒來過。」",
+"watchman:shirtlab":"福伯嘆氣：「衫血是抹上去的……阿誠是被冤枉的。那晚祠堂裡，是三兄弟的聲音，我聽得清清楚楚。」"},
+confrontHook(who,what){
+if(who==="watchman"&&["collusion","samewords","log_torn","knifelab","shirtlab"].includes(what))
+addEvidence("watchman_voices","福伯證詞：那晚祠堂裡是三把聲——三兄弟都在裡面吵祖地，阿誠根本沒來過。");
+},
+methods:[["stab","持刀刺殺死者"],["quarrel","爭執中失手殺人"],["frame","預謀行兇殺人"],["robbery","入祠偷竊時行兇殺人"]],
+culprit:"eldest", culprits:["eldest","second","third"], correctHow:"frame",
+iron:["collusion","samewords","knifelab","shirtlab","frag_truth","frag_full"],
+ironChain:[["collusion","samewords"],["knifelab","shirtlab"],["watchman_voices","frag_truth","frag_full"]],
+ironChainLabels:["口供這一環","化驗這一環","人證或魂證這一環"],
+fake:["knife","shirt","testimony"],
+fakeMsg:"指控不成立——這件證據指向阿誠，和你指控的人對不上。刀血、衫血、三兄弟口供，先查清楚真假再說。還剩一次機會。",
+// 被屈結局：指控阿誠＋持刀＋假證據，表面證據齊全，成功結案但封頂 C
+altWin:{who:"cheng",how:"stab",iron:["knife","shirt","testimony"],
+winText:"<b>指控成立，結案。</b>阿誠的柴刀在現場，血衣在他家搜出，三兄弟一致指證他提刀從側門出來。人證物證齊全，阿誠被帶走，圍村恢復平靜。",
+ending:[
+["","阿誠被帶走時，一路喊冤，聲音在圍村的巷子裡迴盪了很久。"],
+["阿誠","我沒有殺岳父！我那晚醉倒在家！刀不是我放的，衫上的血不是我沾的——你們查清楚啊！"],
+["","三兄弟站在祠堂門口，互相看了一眼，長長鬆了一口氣。永昌拍了拍兩個弟弟的肩，轉身進去上香。"],
+["福伯","……唉。"],
+["","福伯張了張嘴，終究什麼都沒說，低頭掃地。"],
+["","定案當晚，祠堂神枱的燈，無端熄了。福伯重新點了三次，都點不著。列祖列宗的牌位，在黑暗裡望著空無一人的天井。"],
+["","案子結了。只是那盞燈，為什麼熄了，沒有人說得清。"]]},
+winText:"<b>指控成立。</b>三兄弟為阻止祖地分給外來女婿，合謀在祠堂殺父，再偷阿誠的柴刀放在神枱邊、把血抹上他的衫、串好口供一致指證。口供用字相同、細節對不上，血跡化驗更是假的——栽贓的痕跡，一處都藏不住。",
+loseText:"<b>懸案。</b>兩次指控都錯，案件擱置。祠堂的燈夜裡還亮著，只是沒有人敢再提那晚的事。",
+endingText:[
+["","定案當晚，你在天井點香。熱騰騰的臘味飯放在神枱前，香煙筆直。"],
+["陳滿堂（魂）","三個仔……是我教得不好。阿誠是好孩子，替我跟他說一聲，對不起，讓他受冤枉了。"],
+["你","都記下了。祠堂的燈，我叫福伯看著，不會熄。"],
+["陳滿堂（魂）","祖地分一塊給小梅和阿誠，遺囑照草稿辦。陳家的根，不是地，是人。"],
+["","身影對牌位拜了三拜，慢慢散去。神枱的燈，亮得很穩。"],
+["福伯","族長走了？……那我明日，照常掃祠堂，上香。燈我看著，不會熄。"]],
+endingNoSoul:[
+["","你始終沒有點香。案子全靠活人的證據破了——三兄弟被帶走，阿誠洗清冤屈。"],
+["阿誠","岳父……他怪不怪三個大舅？他最後想說什麼，你知道嗎？"],
+["你","我不知道。你沒有點香，我也沒有。族長的心意，沒有人聽見。"],
+["福伯","族長最疼小梅和阿誠。祖地還分不分？祠堂的燈，還點不點？"],
+["","沒有人能回答。族長怪不怪兒子、祖地怎樣分，終究留在了祠堂的香煙裡。"]],
+gradeThresholds:[24,15,10],
+canBuyOffering(){ return S.knowFood; },
+offeringLabel(){ return "供品（臘味飯）"; },
+offeringWrong(){ return false; },
+askHook(who,t){
+const brothers=["eldest","second","third"];
+if(t==="food"&&(who==="cheng"||who==="watchman")) knowFood();
+if(t==="birth"&&(who==="cheng"||who==="watchman")) gainPrep("birth","生辰八字（族譜）");
+if(brothers.includes(who)&&(t==="alibi"||t.startsWith("detail_"))){
+S.flags["asked_"+who+"_"+t]=true;
+const label={alibi:"去向",detail_time:"阿誠幾點入祠堂",detail_clothes:"阿誠穿什麼衫",detail_knife:"阿誠怎樣提刀"}[t];
+note("口供對照・"+HALL_SUSPECTS[who].name+"（"+label+"）："+HALL_SUSPECTS[who].answers[t]);
+if(t==="alibi"){
+addEvidence("testimony","三兄弟一致口供：三人一致指證阿誠那晚十一點提刀從祠堂側門出來，神色慌張。");
+if(brothers.every(b=>S.flags["asked_"+b+"_alibi"]))
+addEvidence("samewords","口供用字相同：三兄弟的口供一字不差，連用字都一樣——三個人親眼見到同一件事，說法不會一模一樣到這個地步。這是串供的痕跡。");
+}
+if(t.startsWith("detail_")&&brothers.every(b=>S.flags["asked_"+b+"_"+t]))
+addEvidence("collusion","口供矛盾：同一條細節問題逐個問三兄弟，答案互相矛盾——時間、衣著、提刀的手，說法全對不上。口供是串好的，細節卻沒對齊。");
+}
+if(t==="witness"&&who==="watchman"&&!S.evidence.watchman_voices){
+if(S.evidence.collusion||S.evidence.samewords||S.evidence.knifelab||S.evidence.shirtlab||S.evidence.log_torn){
+say("福伯（祠堂看更）","……你查到這一步，我也不瞞了。那晚祠堂裡是三把聲——三兄弟都在裡面吵祖地，阿誠根本沒來過。我怕得罪人，才一直不敢說。");
+addEvidence("watchman_voices","福伯證詞：那晚祠堂裡是三把聲——三兄弟都在裡面吵祖地，阿誠根本沒來過。");
+}else{
+note("福伯欲言又止，似乎聽到什麼但不敢說——手上有實據（口供矛盾／血跡化驗／更簿缺頁），才撬得開他的口。");
+}
+}
+if(t==="testimony"&&who==="cheng") note("阿誠提醒：逐個問三兄弟同一條細節問題，對照口供。");
+if(t==="will_land"&&brothers.includes(who)) note("三兄弟對分地給阿誠一事，反應都很激烈。");
+if(t==="drunk"&&who==="cheng") note("阿誠那晚醉倒在家——去搜他家，或問福伯，可以核實。");
+},
+soulHook(t){
+const stage=S.flags.soulDebunkStage||0;
+if(stage>=1&&(CASE_HALL.soulProtectedTopics.includes(t)||t==="wish")) S.flags["truthTold_"+t]=stage;
+if(t==="cheng") note("魂魄談起阿誠，語氣全是維護，卻欲言又止。");
+if(t==="wish"&&stage>=2) note("死者真心願：替他向阿誠道歉，祖地照草稿分給小梅和阿誠，祠堂的燈不要熄。");
+if(t==="wish"&&stage<2) note("死者心願：祠堂的燈不要熄，阿誠和小梅好好過日子。");
+},
+// 關鍵話題未拆穿＝迴避（soulAnswers 原文）；出示串供／假證據化驗，
+// 令佢明白屈錯好人，先講真話一部分，第二次拆穿後講完整。重問只俾短版。
+soulAnswerOverride(t){
+const stage=S.flags.soulDebunkStage||0;
+if(stage<1) return null;
+if(t==="wish"&&stage<2) return null;
+const told=S.flags["truthTold_"+t];
+const truth={
+conceal:["……是，我瞞著你們。家醜不想揚，才一直不肯說。但你們查到阿誠是被冤枉的，我再不說，好人就要替人頂罪了。",
+"我護的是陳家的臉面，護錯了。臉面再重要，也不能讓阿誠替我的兒子坐牢。"],
+sons:["我的三個仔……那晚都在祠堂。他們為祖地和我吵，吵到動手。我教了他們一輩子做人，他們卻……",
+"永昌是主謀，永盛永康跟著他。他們殺了我，還栽贓阿誠。家醜啊……但我不能再瞞了。"],
+cheng:["阿誠沒有殺我，他那晚根本沒來祠堂。刀是永昌從他柴房偷的，血是抹上他衫的。他是好孩子，被我的兒子冤枉了。",
+"替我跟阿誠說一聲對不起。祖地照草稿分給他和小梅，讓他們好好過日子。"],
+who:["……不是阿誠。那晚在祠堂的，是我三個兒子。他們為祖地吵我，永昌先動手，刀刺進胸口的時候，三個人都呆住了。",
+"殺我的是永昌，栽贓的是三兄弟一起。阿誠的刀、阿誠的衫、一致的口供，全是他們擺出來的。不要再冤枉好人了。"],
+lastperson:["最後見到的是三個兒子。他們站在神枱前，說祖地不能分給外姓人。話越說越急……之後胸口一涼。",
+"他們走的時候，永昌叫兩個弟弟不要慌，說口供要一致。我都聽到了，魂還未散，聽得清清楚楚。"],
+lastnight:["那晚我回祠堂上香，三個兒子跟進來，為遺囑吵。永昌推我，永盛拿起阿誠的刀……不，刀是他們預先偷來放著的。",
+"他們本來只想逼我改遺囑，吵到失手，就索性栽贓阿誠。家醜啊……但阿誠不能替他們頂罪。"],
+voices_soul:["我聽到的三把聲，是永昌、永盛、永康。我的三個兒子，聲音我聽了幾十年，不會認錯。",
+"三把聲吵祖地，吵到最後，只剩永昌一把聲在吩咐：口供要一致，刀放神枱邊，血抹上阿誠的衫。"],
+wish:["替我向阿誠道歉，他受冤枉了。祖地照草稿分給小梅和阿誠。祠堂的燈不要熄，族譜要有人守。"]};
+if(truth[t]) return (told&&told>=stage)? "……就這些了。家醜揚了出去，能說的都說了。" : truth[t][Math.min(stage,truth[t].length)-1];
+return null;
+},
+soulProtectedTopics:["who","lastperson","lastnight","voices_soul","conceal","sons","cheng"],
+soulRecoil:"魂魄身影猛地晃動，香火亂跳：「不要逼我！家醜不要揚出去！」",
+soulScatterText:"香火驟然熄滅——逼得太盡，魂魄散去了，今晚到此為止。他瞞著的事，你還未聽完。",
+soulConfronts:{
+collusion:{debunk:true,text:"陳滿堂（魂）沉默良久：「……口供矛盾，細節對不上。你們查到了。阿誠是被冤枉的——那晚在祠堂的，是我三個兒子。家醜啊，但我不能讓好人替他們頂罪。」"},
+samewords:{debunk:true,text:"陳滿堂（魂）身影晃動：「三個人連用字都一樣……口供是永昌教他們說的。那晚我聽到的，是三個兒子的聲音，不是阿誠。」"},
+knifelab:{debunk:true,text:"陳滿堂（魂）摸著胸口：「刀血方向不對……刀是他們偷阿誠的，血是事後沾上去的。阿誠沒有殺我，你們不要冤枉他。」"},
+shirtlab:{debunk:true,text:"陳滿堂（魂）長嘆：「衫血是抹上去的……他們連阿誠的衫都拿來栽贓。我的三個兒子，怎會變成這樣。」"},
+watchman_voices:{debunk:true,text:"陳滿堂（魂）望著天井：「福伯都說了……三把聲。是我三個兒子，永昌、永盛、永康。福伯沒有聽錯，阿誠根本沒來過。」"},
+will:{soften:true,text:"陳滿堂（魂）伸手摸遺囑草稿：「祖地分一塊給小梅和阿誠，讓他們有個家。就這一件事，吵到家破人亡……」"},
+drunk_witness:{soften:true,text:"陳滿堂（魂）聲音發抖：「阿誠那晚醉倒在家……他什麼都不知道，卻要替人頂罪。你們查清楚，不要冤枉好人。」"},
+knife:{neutral:true,text:"陳滿堂（魂）避開目光：「這把刀……化驗了嗎？沒有化驗，什麼都證明不了。」"},
+shirt:{neutral:true,text:"陳滿堂（魂）搖頭：「血衣……血是怎樣沾上去的，你們查清楚了嗎？」"},
+testimony:{neutral:true,text:"陳滿堂（魂）咬緊牙關：「三兄弟的口供……逐個問他們細節，問清楚再來找我。」"},
+},
+soulDebunkHook(stage){
+if(stage===1) addEvidence("frag_truth","魂魄真話（部分）：族長承認那晚在祠堂的是三個兒子，為祖地爭吵，阿誠根本沒來過；他因家醜一直迴避不肯說。");
+if(stage===2){ addEvidence("frag_full","魂魄真話（完整）：族長說永昌是主謀，三兄弟殺父後偷阿誠的刀、抹血上衫、串好口供栽贓；他只想替阿誠洗冤，祖地照草稿分。");
+note("死者真心願：替他向阿誠道歉，祖地照草稿分給小梅和阿誠，祠堂的燈不要熄。"); }
+},
+filterTopics(text,out,table){
+if(table===HALL_TOPICS){
+if(out.some(id=>id.startsWith("detail_")))
+out=out.filter(id=>!id.startsWith("person_")&&id!=="alibi"&&id!=="knife"&&id!=="shirt");
+if(out.includes("testimony")) out=out.filter(id=>!id.startsWith("person_"));
+if(out.includes("person_brothers"))
+out=out.filter(id=>!["person_eldest","person_second","person_third"].includes(id));
+if(out.includes("person_victim")&&out.some(id=>id.startsWith("person_")&&id!=="person_victim")&&
+/(死者|族長|滿堂)的?(兒子|女婿|看更)/.test(text))
+out=out.filter(id=>id!=="person_victim");
+if(out.includes("relationship")||out.includes("birth")||out.includes("food")||
+out.includes("will_land")||out.includes("knife")||out.includes("shirt"))
+out=out.filter(id=>id!=="person_victim");
+if(out.includes("deathopinion")&&out.includes("alibi")&&/什麼時候死|幾時死/.test(text))
+out=out.filter(id=>id!=="alibi");
+if(out.includes("challenge")&&out.includes("suspectopinion")&&/邊個講(緊)?大話|誰說謊/.test(text))
+out=out.filter(id=>id!=="challenge");
+return out;
+}
+if(table===HALL_SOUL_TOPICS){
+if(out.includes("voices_soul")&&out.includes("sound")) out=out.filter(id=>id!=="sound");
+if(out.includes("greeting")&&out.includes("sound")&&/聽到我|聽唔聽到我/.test(text))
+out=out.filter(id=>id!=="sound");
+if(out.includes("smell")&&out.includes("taste")&&/聞/.test(text))
+out=out.filter(id=>id!=="taste");
+if(out.includes("who")&&out.includes("sons")&&!/永昌|永盛|永康|兒子/.test(text))
+out=out.filter(id=>id!=="sons");
+if(out.includes("howareyou")&&
+out.some(id=>["sons","cheng","watchman","family"].includes(id))&&
+!/你還好|你好嗎|你點|你冷|你凍|你累|你攰|你舒/.test(text))
+out=out.filter(id=>id!=="howareyou");
+return out;
+}
+return out;
+},
+};
+
+// 案件 registry：引擎/UI 由 CASES 揀當前案件（四關齊全）
+const CASES = { tea:CASE_TEA, ferry:CASE_FERRY, opera:CASE_OPERA, hall:CASE_HALL };
+
+
+/* ===== src/engine.js ===== */
+// 《子時問米》v0.8.0 — engine.js 狀態、渲染、問診/問魂引擎
+// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+function log(html){ const d=document.createElement("div"); d.innerHTML=html;
+logEl.appendChild(d);
+while(logEl.children.length>300) logEl.removeChild(logEl.firstChild); // 防惡意刷屏塞爆 DOM
+logEl.scrollTop=logEl.scrollHeight;}
+function sys(t){ log('<span class="sys">'+t+'</span>');}
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function say(who,t,cls){ log('<span class="who '+(cls||"")+'">'+esc(who)+'：</span>'+esc(t));}
+
+let CASE=CASES.tea; // 當前案件（預設第一關新手關）
+let S;
+function reset(){
+S={started:false,over:false,won:false,action:CASE.actionPoints,incense:0,night:0,accuse:2,hint:3,
+who:Object.keys(CASE.suspects)[0],prep:{},knowFood:false,foodParts:{},flags:{},offeringWrong:false,evidence:{},notes:[],
+confronted:{},soulOn:false,metSoul:false,soulAsked:{},offCount:0,score:{confront:0},overburned:false,overburnDebt:0,overburnCount:0,overburnUnpaid:0,soulPressure:0,winRoute:null};
+for(const k in CASE.suspects) CASE.suspects[k].mood=0;
+}
+reset();
+
+function render(){
+$("stPhase").textContent =!S.started?"未開始":S.over?"結案":S.soulOn?"子時招魂":"白天調查";
+$("stAction").textContent=S.action; $("stIncense").textContent=S.soulOn?S.incense:"-";
+$("stNight").textContent=S.night+"/2"; $("stAccuse").textContent=S.accuse;
+$("stHint").textContent=S.hint;
+$("prepList").innerHTML=Object.keys(PREP).map(k=>
+'<li class="'+(S.prep[k]?"done":"todo")+'">'+(S.prep[k]?"✓ ":"○ ")+PREP[k]+'</li>').join("");
+if(typeof buildSearches==="function"&&S.started) buildSearches();
+$("buyOfferingBtn").disabled =!S.started || S.over || S.soulOn ||!CASE.canBuyOffering() ||!!S.prep.offering;
+const ev=Object.keys(S.evidence);
+$("boardSummary").textContent="陰陽卷宗（口供 "+S.notes.length+" · 物證魂片 "+ev.length+"）";
+$("notes").innerHTML = S.notes.length? S.notes.map(n=>"· "+n).join("<br>"):"未有記錄。";
+$("evidenceBoard").innerHTML = ev.length? ev.map(k=>"· "+S.evidence[k]).join("<br>"):"未有證物。";
+const cw=$("confrontWhat"); const cur=cw.value;
+cw.innerHTML=ev.map(k=>'<option value="'+k+'">'+S.evidence[k].split("：")[0]+'</option>').join("")
+|| '<option value="">（未有證物）</option>';
+if(ev.includes(cur)) cw.value=cur;
+// 坦白路線組合多選（第二、三件可空）與向魂魄出示證物下拉
+for(const id of ["confrontWhat2","confrontWhat3"]){
+const el=$(id); if(!el) continue; const v=el.value;
+el.innerHTML='<option value="">（不選）</option>'+ev.map(k=>'<option value="'+k+'">'+S.evidence[k].split("：")[0]+'</option>').join("");
+if(ev.includes(v)) el.value=v;
+}
+const scw=$("soulConfrontWhat");
+if(scw){ const v=scw.value;
+scw.innerHTML=ev.map(k=>'<option value="'+k+'">'+S.evidence[k].split("：")[0]+'</option>').join("")
+|| '<option value="">（未有證物）</option>';
+if(ev.includes(v)) scw.value=v;
+}
+const aw=$("accuseWhat"); const acur=aw.value;
+aw.innerHTML=ev.map(k=>'<option value="'+k+'">'+S.evidence[k].split("：")[0]+'</option>').join("")
+|| '<option value="">（未有鐵證）</option>';
+if(ev.includes(acur)) aw.value=acur;
+}
+function note(t){ if(!S.notes.includes(t)) S.notes.push(t);}
+function addEvidence(id,text){ if(!S.evidence[id]){S.evidence[id]=text;
+log('<span class="good">'+text+'</span>');}}
+function gainPrep(k,label){ if(!S.prep[k]){S.prep[k]=true;
+log('<span class="good">'+label+' ✓</span>');}}
+function knowFood(){ if(!S.knowFood){S.knowFood=true;
+sys("知道死者喜好了，可以到「招魂準備」準備供品。");}}
+function prepCount(){ return Object.keys(PREP).filter(k=>S.prep[k]).length;}
+
+
+
+/* ===== src/fx.js ===== */
+// 《子時問米》v0.7.0 — fx.js 演出層（程序化音效／頓幀／震動）
+// 合併自外部 v3 原型演出層；香煙氛圍改 CSS 漸層（Canvas 覆蓋層會阻擋 widget 點擊，已移除）。
+let soundOn = true;
+const FX = (() => {
+  let AC = null;
+  function tone(freq, dur, type, gain){
+    if (!soundOn) return;
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      const o = AC.createOscillator(), gn = AC.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      gn.gain.setValueAtTime(gain || 0.08, AC.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+      o.connect(gn); gn.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + dur);
+    }catch(e){}
+  }
+  return {
+    bell(){ tone(880, 1.6, 'sine', 0.07); tone(1320, 1.1, 'sine', 0.04); },
+    thud(){ tone(90, 0.35, 'triangle', 0.16); },
+    heartbeat(){ tone(55, 0.18, 'sine', 0.14); setTimeout(()=>tone(50, 0.22, 'sine', 0.11), 220); },
+    gavel(){ tone(180, 0.12, 'square', 0.06); setTimeout(()=>tone(140, 0.2, 'square', 0.05), 130); },
+    farewell(){ tone(660, 1.2, 'sine', 0.05); setTimeout(()=>tone(880, 1.6, 'sine', 0.045), 260); },
+    hitStop(){
+      document.body.classList.add('hit-stop');
+      if (navigator.vibrate) navigator.vibrate(15);
+      clearTimeout(this._hs);
+      this._hs = setTimeout(()=>document.body.classList.remove('hit-stop'), 180);
+    }
+  };
+})();
+document.getElementById('soundBtn').onclick = e => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '音效：開' : '音效：關';
+  if(soundOn) BGM.start(); else BGM.stop();
+};
+// 懸疑 BGM（程序化，無外部檔案）：低音 drone + 稀疏小調撥弦，音量壓低唔搶對白
+const BGM = (() => {
+  let timer=null, nodes=[];
+  const scale=[110,130.81,146.83,164.81,196,220]; // A 小調
+  function note(){
+    if(!soundOn) return;
+    try{
+      const AC2 = window.__bgmAC || (window.__bgmAC = new (window.AudioContext||window.webkitAudioContext)());
+      if(AC2.state==='suspended') AC2.resume();
+      const f=scale[Math.floor(Math.random()*scale.length)]*(Math.random()<0.25?2:1);
+      const o=AC2.createOscillator(), g=AC2.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,AC2.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.035,AC2.currentTime+0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001,AC2.currentTime+3.2);
+      o.connect(g); g.connect(AC2.destination); o.start(); o.stop(AC2.currentTime+3.4);
+    }catch(e){}
+  }
+  return {
+    start(){ if(timer||!soundOn) return; note(); timer=setInterval(note, 3400); if(timer&&timer.unref) timer.unref(); },
+    stop(){ if(timer){clearInterval(timer); timer=null;} }
+  };
+})();
+
+
+/* ===== src/embedding.js ===== */
+// 《子時問米》v0.8.0 — embedding.js 語意理解層（背景下載，漸進增強）
+// 模型：Xenova/bge-small-zh-v1.5（int8 ONNX，約 24MB），Transformers.js 本地運行。
+// 規則引擎仍然揸住真相；embedding 只喺規則認唔到話題時幫手理解問題，
+// 回傳最相似嘅一個話題；閒聊干擾類（_off）贏或相似度低過門檻就當離題。
+// 載入失敗／離線／唔支援時靜默降級純規則，遊戲照玩。
+// 門檻與原型句經本地 ONNX 實測調校（18 句規則外問法中 17、8 句閒聊全拒）。
+const EMB = (() => {
+  let extractor = null, ready = false;
+  const protoVecs = { ask:{}, soul:{} };
+  const THRESHOLD = 0.58;
+  const PROTO = {
+    ask: {
+      alibi:["你昨晚去了哪裡","案發當晚你的行蹤","那晚你有沒有回過茶樓","你什麼時候離開茶樓","那天晚上你人在哪裡"],
+      money:["你欠了多少錢","財務狀況如何","有沒有拖欠薪水","你有沒有欠債","生意虧損嚴重嗎","你手頭緊不緊","你經濟上有沒有困難"],
+      shop:["你想賣掉這家店嗎","為什麼要賣店","茶樓會不會轉手給別人","店面打算頂讓嗎"],
+      relationship:["你和死者關係如何","你們吵過架嗎","你跟他感情好不好","你們平常相處如何"],
+      health:["死者身體狀況如何","他心臟有問題嗎","他平常身體好嗎"],
+      tea:["那杯茶是誰泡的","死者喝什麼茶","他每晚喝的那杯茶","茶是他自己沖的嗎"],
+      birth:["死者的生日是什麼時候","生辰八字","他什麼時候出生的"],
+      food:["死者愛吃什麼點心","供品要準備什麼","他最喜歡吃什麼","哪種點心合他口味"],
+      nickname:["誰會叫他的乳名","你怎麼稱呼他","他的小名是什麼","小時候大家叫他什麼"],
+      identity:["你是誰","你叫什麼名字","請問你貴姓"],
+      lastseen:["你最後一次見死者是什麼時候","你們最後一次見面是什麼時候","上次見到他是什麼時候"],
+      deathopinion:["你覺得他是怎麼死的","死因是什麼","他是病死還是被人害死的"],
+      suspectopinion:["你懷疑誰是兇手","誰最可疑","你覺得是誰害死他的"],
+      backdoor:["後門鑰匙在誰手上","後巷監視器拍到什麼","誰能從後門進來"],
+      medicine:["死者吃的是什麼藥","藥瓶在哪裡","他平常服什麼藥"],
+      person_son:["死者的兒子是怎樣的人","陳子軒是誰","你對陳子軒有什麼了解","死者的獨生子是怎樣的人"],
+      person_partner:["合夥人是怎樣的人","羅志強是誰","你對羅志強有什麼了解"],
+      person_worker:["老伙計是怎樣的人","輝叔是誰","你對輝叔有什麼了解"],
+      person_victim:["死者是怎樣的人","陳福生是誰","你對陳福生有什麼了解"],
+      challenge:["是不是你殺了他的","你不要說謊，老實交代","你是不是在隱瞞什麼"],
+      person_keung:["輪機員阿強是怎樣的人","阿強是誰","你對阿強有什麼了解"],
+      person_jan:["售票員阿珍是怎樣的人","阿珍是誰","你對阿珍有什麼了解"],
+      person_bak:["老伯是怎樣的人","常客老伯是誰","你對老伯有什麼了解"],
+      bottle:["酒樽是誰放的","船長有沒有飲酒","駕駛艙那支酒是怎麼回事"],
+      kettle:["熱水壺是誰的","船長喝的那壺水","誰碰過熱水壺"],
+      gate:["閘機密碼找誰","管理員在哪裡","出閘紀錄怎樣查"],
+      labref:["哪間化驗所肯夜晚收件","證物拿去哪裡化驗","附近有化驗所嗎"],
+      tide:["最後一班船幾點靠岸","潮汐表寫什麼","船什麼時候進港"],
+      compass:["舊羅盤在哪裡","船長的遺物在哪","工具箱裡有什麼"],
+      smuggling:["船上有沒有私運貨物","那些沒登記的箱子是怎麼回事","走私的事你知道多少"],
+      witness:["你親眼見到什麼","你目擊了什麼","你那晚看到誰"],
+      mastercall:["誰叫船長師父","你怎麼稱呼船長","只有誰這樣叫他"],
+      person_apprentice:["徒弟阿駿是怎樣的人","阿駿是誰","你對阿駿有什麼了解"],
+      person_boss:["班主馬老闆是怎樣的人","馬老闆是誰","你對班主有什麼了解"],
+      person_actress:["花旦阿玲是怎樣的人","阿玲是誰","你對阿玲有什麼了解"],
+      person_props:["道具師傅阿棠是怎樣的人","阿棠是誰","你對阿棠有什麼了解"],
+      fire:["戲棚是怎樣起火的","火災是意外還是有人放火","起火原因是什麼"],
+      lighter:["打火機是誰的","現場那個打火機是怎麼回事"],
+      can:["火水罐是誰拿的","那罐火水放在哪裡"],
+      insurance:["火險保額有多少","保險受益人是誰","戲班買了什麼保險"],
+      repertoire:["阿駿為什麼不肯唱師父的名劇","夜渡寒江這齣戲怎樣","他推掉了哪幾場戲"],
+      apprentice_state:["阿駿最近狀態怎樣","他是不是睡不著覺","阿駿精神好不好"],
+      tablet:["有人偷偷供奉師父牌位嗎","更衣室的香火是怎麼回事"],
+      headinjury:["死者頭上的傷是怎樣來的","驗屍報告寫了什麼","他是跌倒撞傷頭的嗎"],
+      fan:["師父的摺扇放在哪裡","那把摺扇是死者的遺物嗎"],
+      troupe_future:["戲班還會不會繼續","阿駿想離團去電視台嗎"],
+      person_cheng:["外來女婿阿誠是怎樣的人","阿誠是誰","你對阿誠有什麼了解"],
+      person_eldest:["長子永昌是怎樣的人","陳永昌是誰"],
+      person_second:["二子永盛是怎樣的人","陳永盛是誰"],
+      person_third:["三子永康是怎樣的人","陳永康是誰"],
+      person_brothers:["三兄弟是怎樣的人","族長三個兒子怎樣"],
+      person_watchman:["看更福伯是怎樣的人","福伯是誰","你對福伯有什麼了解"],
+      knife:["那把柴刀是誰的","現場那把刀是怎麼回事"],
+      shirt:["血衣是誰的","衫上的血是怎樣沾上去的"],
+      will_land:["族長想把祖地分給誰","遺囑草稿寫了什麼","分地的事是怎樣"],
+      testimony:["三兄弟口供為什麼一模一樣","他們是不是串供","口供用字相同是怎麼回事"],
+      detail_time:["阿誠幾點入祠堂","你幾點見到阿誠出來"],
+      detail_clothes:["阿誠那晚穿什麼衫","他穿的是黑衫還是白衫"],
+      drunk:["阿誠那晚喝醉了嗎","他在酒席喝了多少酒"],
+      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲","你住在哪裡","你會不會下棋"]
+    },
+    soul: {
+      greeting:["你好，聽得到我說話嗎","陳先生，你在嗎"],
+      goodbye:["再見了，你安息吧","一路好走，保重"],
+      howareyou:["你還好嗎","你冷不冷，舒不舒服"],
+      son:["你兒子子軒這個人怎樣","你有什麼話想對兒子說"],
+      partner:["你的合夥人志強怎樣","你和兄弟志強感情如何"],
+      worker:["輝叔跟了你多久","你對老伙計輝叔有什麼話說"],
+      family:["你的家人呢","你太太現在怎樣"],
+      lastperson:["你最後見到的人是誰","那晚有誰來過找你"],
+      lastnight:["出事那晚發生了什麼","你最後一晚是怎樣過的"],
+      sight:["你最後看見了什麼","眼前有什麼畫面"],
+      smell:["你聞到了什麼氣味","那晚有什麼味道飄過來"],
+      taste:["那杯茶是什麼味道","茶苦不苦","喝下去是什麼感覺"],
+      sound:["你聽到了什麼聲音","耳邊聽到了什麼"],
+      nickname:["誰叫你的乳名","有人叫你阿福嗎"],
+      feeling:["你死的時候有什麼感覺","胸口痛嗎","那一刻難受嗎"],
+      fear:["你害怕嗎","你最怕的是什麼"],
+      forgive:["你怪不怪害你的人","你會原諒他嗎"],
+      wish:["你有什麼心願","有什麼放不下","還有什麼遺憾"],
+      who:["是誰害死你的","兇手是誰","下手的人是誰"],
+      timeline:["你平常幾點打烊","你一天是怎樣過的"],
+      watch:["那隻懷錶有什麼故事","你的遺物想留給誰"],
+      will:["你的財產打算怎樣分","你有沒有立遺囑"],
+      retire:["茶樓打算傳給誰","你想過退休嗎"],
+      customers:["茶樓的熟客還好嗎","街坊客人記得你嗎"],
+      shop:["茶樓要賣掉嗎","你捨得賣掉茶樓嗎"],
+      debt_soul:["有人欠你錢嗎","債務的事你知道多少"],
+      backdoor_soul:["後門鑰匙在誰手上","那晚後門有沒有響"],
+      medicine_soul:["你的心臟病嚴重嗎","你平常吃什麼藥"],
+      food_soul:["你最喜歡吃什麼點心","供品合不合你口味"],
+      past:["你年輕時是怎樣創業的","說說你以前的事"],
+      thanks:["謝謝你肯跟我說話","辛苦你了"],
+      afterlife:["死後那邊是怎樣的","你接下來要去哪裡"],
+      identity_soul:["你是誰","你叫什麼名字"],
+      keung:["你徒弟阿強怎樣","你有什麼話想對阿強說"],
+      jan:["售票員阿珍怎樣","你對阿珍有什麼話說"],
+      bak:["老伯跟了你多久","你對常客老伯有什麼話說"],
+      master:["誰叫你師父","有人叫你師父嗎"],
+      compass_soul:["那隻羅盤有什麼故事","你的遺物想留給誰"],
+      passengers:["島上的乘客還好嗎","街坊記得你嗎"],
+      ferry:["這條航線要停嗎","你捨得這條船嗎"],
+      smuggling_soul:["船尾的箱子是怎麼回事","私運的事你知道多少"],
+      conceal:["你是不是在護著某個人","你有沒有事瞞著我","你說的是不是真的","不要說謊，講真話"],
+      apprentice:["你徒弟阿駿怎樣","你有什麼話想對阿駿說"],
+      boss:["班主馬老闆怎樣","你對馬老闆有什麼話說"],
+      actress:["花旦阿玲怎樣","你對阿玲有什麼話說"],
+      props:["阿棠跟了你多久","你對道具師傅阿棠有什麼話說"],
+      fire:["戲棚的火是怎樣起的","是誰放的火"],
+      fan_soul:["那把摺扇有什麼故事","你的遺物想留給誰"],
+      repertoire_soul:["夜渡寒江是怎樣的戲","你教阿駿的看家戲"],
+      troupe:["戲班還要不要繼續","你捨得這個戲棚嗎"],
+      audience:["戲迷還好嗎","觀眾記得你嗎"],
+      sons:["你三個兒子怎樣","永昌永盛永康這三兄弟怎樣"],
+      cheng:["你女婿阿誠怎樣","你有什麼話想對阿誠說"],
+      watchman:["福伯守祠堂多久了","你對看更福伯有什麼話說"],
+      voices_soul:["你聽到幾把聲","那晚是誰在祠堂說話"],
+      land_soul:["祖地打算怎樣分","遺囑想怎樣寫"],
+      seal_soul:["族長印有什麼故事","你的遺物想留給誰"],
+      village:["圍村還好嗎","祠堂要不要守下去"],
+      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲"]
+    }
+  };
+  const CANTO = [["尋晚","昨晚"],["琴晚","昨晚"],["去咗邊","去了哪裡"],["邊度","哪裡"],["點解","為什麼"],
+    ["鍾意","喜歡"],["食乜","吃什麼"],["夾唔夾","相處如何"],["佢","他"],["唔","不"],["冇","沒有"],["咩","什麼"],["幾時","什麼時候"],
+    ["嗌交","吵架"],["鬧交","吵架"],["個仔","兒子"],["老細","老闆"],["返屋企","回家"],["出世","出生"]];
+  function normalize(t){ let s=t; for(const [a,b] of CANTO) s=s.split(a).join(b); return s; }
+  function cos(a,b){ let d=0; for(let i=0;i<a.length;i++) d+=a[i]*b[i]; return d; }
+  async function embedBatch(texts){
+    const out = await extractor(texts.map(normalize), { pooling:"cls", normalize:true });
+    const dim = out.dims[out.dims.length-1], vecs = [];
+    for(let i=0;i<texts.length;i++) vecs.push(Array.from(out.data.slice(i*dim,(i+1)*dim)));
+    return vecs;
+  }
+  function setStatus(t){ const el=document.getElementById("embStatus"); if(el) el.textContent=t; }
+  async function init(){
+    // watchdog：30 秒無下載進度就先顯示純規則模式（慢網絡唔會被誤殺，
+    // 之後真係載入完成會自動轉返已啟用）
+    let watchdog = setTimeout(()=>{ if(!ready) setStatus("語意理解：純規則模式"); }, 30000);
+    const poke = () => { clearTimeout(watchdog);
+      watchdog = setTimeout(()=>{ if(!ready) setStatus("語意理解：純規則模式"); }, 30000); };
+    try{
+      setStatus("語意理解：背景載入中…");
+      const tf = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js");
+      tf.env.allowLocalModels = false; // 唔好探測本站 /models/，直接用遠端模型
+      if (typeof caches === "undefined") tf.env.useBrowserCache = false;
+      let lastPct = -1;
+      extractor = await tf.pipeline("feature-extraction", "Xenova/bge-small-zh-v1.5", {
+        dtype:"q8",
+        progress_callback: p => {
+          poke();
+          if (p && p.status === "progress" && /model.*\.onnx$/.test(p.file || "")) {
+            const pct = Math.floor(p.progress || 0);
+            if (pct !== lastPct) { lastPct = pct; setStatus("語意理解：下載模型 " + pct + "%"); }
+          }
+        }
+      });
+      for (const ctx of ["ask","soul"])
+        for (const [id, phrases] of Object.entries(PROTO[ctx]))
+          protoVecs[ctx][id] = await embedBatch(phrases);
+      ready = true;
+      clearTimeout(watchdog);
+      setStatus("語意理解：已啟用");
+    }catch(e){ ready = false; clearTimeout(watchdog); setStatus("語意理解：純規則模式"); }
+  }
+  // 規則認唔到時用：回傳最相似話題（閒聊類贏或低過門檻回空陣列＝離題）
+  async function semanticTopics(text, allowedIds, ctx){
+    if(!ready) return [];
+    try{
+      const v = (await embedBatch([text]))[0];
+      const table = protoVecs[ctx] || protoVecs.ask;
+      let best = null, bestScore = -1;
+      for (const id of allowedIds.concat("_off")) {
+        const vecs = table[id] || [];
+        for (const p of vecs) { const s = cos(v,p); if (s > bestScore) { bestScore = s; best = id; } }
+      }
+      return (best && best !== "_off" && bestScore >= THRESHOLD) ? [best] : [];
+    }catch(e){ return []; }
+  }
+  if (typeof window !== "undefined" && window.addEventListener)
+    window.addEventListener("load", ()=>setTimeout(init, 800));
+  return { semanticTopics, isReady:()=>ready, _cos:cos, _normalize:normalize };
+})();
+
+
+/* ===== src/ui.js ===== */
+// 《子時問米》v0.8.0 — ui.js 事件綁定（選關/開始/提示/分頁/搜證/招魂/拆穿/指控）
+// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+// 案件內容全部讀 CASE（data-case.js 第一關 / data-case2.js 第二關），引擎唔寫死劇情。
+
+// ===== 選關與案件載入 =====
+function loadCase(id){
+CASE=CASES[id];
+SUSPECTS=CASE.suspects; TOPICS=CASE.topics; SOUL_TOPICS=CASE.soulTopics;
+SOUL_ANSWERS=CASE.soulAnswers; SOUL_FADE=CASE.soulFade; SOUL_VAGUE=CASE.soulVague;
+SEARCHES=CASE.searches; PREP=CASE.prep; HINTS=CASE.hints;
+SEARCHES.forEach(s=>{ s.done=false;});
+reset();
+$("caseSub").textContent=CASE.subtitle;
+$("askInput").placeholder=CASE.askPlaceholder;
+$("soulInput").placeholder=CASE.soulPlaceholder;
+document.querySelectorAll("#caseRow button").forEach(b=>
+b.classList.toggle("sel",b.dataset.case===id));
+buildSuspects(); buildSearches(); buildBubbles(); buildSelects(); renderChips();
+// 第三關新機制 UI：坦白組合多選＋向魂魄出示證物，只喺有定義嘅案件顯示
+$("confessionBox").style.display=CASE.confession?"":"none";
+$("confrontWhat2").style.display=CASE.confession?"":"none";
+$("confrontWhat3").style.display=CASE.confession?"":"none";
+$("soulConfrontRow").style.display="none";
+ritualStep=0; syncRitualButtons(); render();
+}
+function buildSuspects(){
+const row=$("suspectRow"); row.innerHTML="";
+Object.keys(SUSPECTS).forEach(k=>{
+const b=document.createElement("button"); b.textContent=SUSPECTS[k].name;
+if(k===S.who) b.classList.add("sel");
+b.onclick=()=>{ if(!SUSPECTS[k]) return; S.who=k;
+row.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+b.classList.add("sel"); renderChips();};
+row.appendChild(b);
+});
+}
+function buildSearches(){
+const row=$("searchRow"); row.innerHTML="";
+SEARCHES.forEach(s=>{
+const b=document.createElement("button"); b.textContent=s.label; b.id="search-"+s.id;
+// 只隱藏證物依賴型搜證（化驗茶杯/熱水壺/酒樽）：未攞到證物唔show，唔好劇透。
+// 地點型照show（駕駛艙鎖住、找管理員、查閘機），玩家先知要搵鎖匙/密碼，撳落會提示前置。
+if(s.need&&!S.evidence[s.need]) b.style.display="none";
+if(s.done) b.disabled=true; // render 重建按鈕，已搜過嘅保持 disabled
+b.onclick=()=>{
+if(!S.started||S.over||S.soulOn||s.done||!SEARCHES.includes(s)) return;
+if(s.gate){ const msg=s.gate(); if(msg){ sys(msg); return;}}
+if((s.need&&!S.evidence[s.need])||(s.needFlag&&!S.flags[s.needFlag])){
+sys(s.needMsg||"前置條件未齊全。"); return;}
+if(S.action<s.cost){ sys("行動點不足。"); return;}
+S.action-=s.cost; s.done=true; b.disabled=true; s.run(); render();
+};
+row.appendChild(b);
+});
+}
+function buildBubbles(){
+const row=$("bubbles"); row.innerHTML="";
+CASE.bubbles.forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;
+b.onclick=()=>{$("askInput").value=q;};row.appendChild(b);});
+}
+function buildSelects(){
+$("confrontWho").innerHTML=""; $("accuseWho").innerHTML=""; $("accuseHow").innerHTML="";
+Object.keys(SUSPECTS).forEach(k=>{
+$("confrontWho").innerHTML+='<option value="'+k+'">'+SUSPECTS[k].name+'</option>';
+$("accuseWho").innerHTML+='<option value="'+k+'">'+SUSPECTS[k].name+'</option>';
+});
+CASE.methods.forEach(([v,label])=>{
+$("accuseHow").innerHTML+='<option value="'+v+'">'+label+'</option>';});
+}
+document.querySelectorAll("#caseRow button").forEach(b=>{
+b.onclick=()=>{ if(S.started) return; loadCase(b.dataset.case);};
+});
+
+$("startBtn").onclick=()=>{
+if(S.started) return; S.started=true;
+$("tabs").style.display="flex"; if(typeof BGM!=="undefined") BGM.start(); $("startBtn").disabled=true;
+$("caseRow").style.display="none";
+$("restartBtn").style.display=""; syncRitualButtons();
+$("panel-ask").classList.add("on"); $("boardDetails").style.display="";
+log("<b>"+CASE.title+"</b>");
+log('<span class="soul">'+CASE.coldOpen+'</span>');
+CASE.intro.forEach(t=>say("助手",t));
+sys(CASE.startSys);
+render();
+};
+$("hintBtn").onclick=()=>{
+if(!S.started||S.over) return;
+if(S.hint<=0){ sys("提示已經用完了。"); return;}
+S.hint--; log(HINTS[2-S.hint]); render();
+};
+
+document.querySelectorAll("#tabs button").forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("sel"));
+b.classList.add("sel");
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
+$("panel-"+b.dataset.tab).classList.add("on");
+};
+});
+
+function renderChips(){
+$("askChips").innerHTML="";
+(CASE.chips[S.who]||[]).forEach(q=>{
+const b=document.createElement("button"); b.className="chip"; b.textContent=q;
+b.onclick=()=>{ $("askInput").value=q; ask();};
+$("askChips").appendChild(b);
+});
+}
+
+// 清走控制字元與雙向文字覆寫字元，防偽造說話者行；先截斷再處理防超長輸入拖慢
+function cleanInput(el){ return el.value.slice(0,4096)
+.replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"").trim().slice(0,256);}
+let emptyWarned=false, soulEmptyWarned=false;
+function matchTopics(text,table){
+// 先收集全部命中、過濾抑制規則，最後先截 3 個——唔好俾將被抑制嘅
+// 泛稱話題（例如「師父」）食咗複合問題嘅名額，漏答具體話題。
+const out=[];
+for(const [id,re] of table){ if(re.test(text)) out.push(id);}
+return CASE.filterTopics(text,out,table).slice(0,3);
+}
+// stateGen 只喺局面切換時遞增（開壇／送魂／重開），令等緊語意理解嘅
+// 舊問題失效；新問題本身唔遞增，連問兩句兩句都有答，唔會互相吞。
+let stateGen=0;
+async function ask(){
+if(!S.started||S.over||S.soulOn) return;
+const q=cleanInput($("askInput"));
+if(!q){ if(!emptyWarned){ emptyWarned=true; sys("請先輸入問題，或點選下方建議問題。");} return;}
+emptyWarned=false;
+$("askInput").value="";
+const who=S.who, p=SUSPECTS[who], gen=stateGen;
+if(!p) return;
+say("你",q);
+let topics=matchTopics(q,TOPICS);
+if(!topics.length&&S.lastTopic&&/然後|跟住|之後點|點解咁講|為什麼這樣說|你確定|真係|真的嗎|頭先|剛才/.test(q)) topics=[S.lastTopic];
+if(!topics.length) topics=await EMB.semanticTopics(q,TOPICS.map(t=>t[0]),"ask");
+if(gen!==stateGen||!S.started||S.over||S.soulOn) return;
+if(!topics.length){
+S.offCount++;
+say(p.name,p.off[Math.min(S.offCount-1,p.off.length-1)]);
+if(S.offCount===3) sys("對方開始不耐煩，之後的回答可能會變短。");
+render(); return;
+}
+if(S.action<=0){ sys("行動點用完了，要入夜或進行指控了。"); return;}
+S.action--; S.lastTopic=topics[0];
+for(const t of topics){
+S.topicCount=S.topicCount||{}; const tc=(S.topicCount[who+":"+t]=(S.topicCount[who+":"+t]||0)+1);
+say(p.name,(p.answers[t]||p[t]||p.evasive)+(tc>=2?"（他停頓了一下，似乎不想再多說。）":""));
+CASE.askHook(who,t);
+}
+render();
+}
+$("askBtn").onclick=ask;
+$("askInput").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
+
+$("buyOfferingBtn").onclick=()=>{
+if(!S.started||S.over||S.soulOn||!CASE.canBuyOffering()||S.prep.offering) return;
+if(S.action<1){ sys("行動點不足。"); return;}
+S.action--; S.offeringWrong=CASE.offeringWrong();
+gainPrep("offering",CASE.offeringLabel());
+if(S.offeringWrong) sys("供品好像未齊全——喜好只知一半，魂魄碎片可能會減半。第二晚可以補買正確的。");
+render();
+};
+
+let ritualStep=0;
+function syncRitualButtons(){
+const locked=!S.started||S.over||S.soulOn||S.night>=2;
+$("ritual1").disabled=locked||ritualStep!==0;
+$("ritual2").disabled=locked||ritualStep!==1;
+$("ritual3").disabled=locked||ritualStep!==2;
+$("summonBtn").disabled=locked;
+}
+["ritual1","ritual2","ritual3"].forEach((id,i)=>{
+$(id).onclick=()=>{ if(!S.started||S.over||S.soulOn||S.night>=2||ritualStep!==i) return; ritualStep++;
+log('<span class="soul">'+CASE.ritualMsgs[i]+'</span>'); FX.bell(); syncRitualButtons();};
+});
+$("summonBtn").onclick=()=>{
+if(!S.started||S.over||S.soulOn) return;
+if(S.night>=2){ sys("兩晚都用完了，魂魄已經散去。"); return;}
+if(ritualStep<3){ sys("儀式未完成：先依序擺香、寫八字、搖鈴，才可開壇。"); return;}
+S.night++;
+const n=prepCount();
+if(n<2){
+log('<span class="bad">香火亂跳，壇前冷風陣陣——招錯魂了。一個陌生亡魂說了幾句無關的話便散去，今晚浪費了。</span>');
+sys("準備太少（"+n+"/4）。儀式已散，準備齊全後須重新擺香、寫八字、搖鈴。");
+ritualStep=0; syncRitualButtons(); render(); return;
+}
+S.soulOn=true; S.metSoul=true; S.soulPressure=0; stateGen++; // 開壇令等緊嘅盤問答案失效，唔准招魂期間插話扣點；metSoul 決定結局路線（招錯魂唔算見過死者）
+S.incense = n>=4?6:3;
+if(CASE.incenseMod){ const mod=CASE.incenseMod();
+if(mod){ S.incense=Math.max(1,S.incense+mod);}}
+log('<span class="soul">'+CASE.summonText+'</span>');
+if(n<4) sys("準備未齊全（"+n+"/4），魂魄殘缺，香火只剩一半。");
+if(CASE.incenseMod&&CASE.incenseMod()) sys(CASE.incenseModMsg);
+if(S.offeringWrong) sys("供品不對路，魂魄碎片減半。");
+say(CASE.soulName,CASE.soulGreeting,"soul");
+$("soulBox").style.display="block"; $("endNightBtn").style.display=""; $("overburnBtn").style.display=""; S.overburned=false;
+$("soulConfrontRow").style.display=CASE.soulConfronts?"":"none";
+$("overburnBtn").disabled=false; $("overburnBtn").textContent="燃指續香（透支明日精力，香火 +2）"; FX.heartbeat();
+syncRitualButtons();
+renderSoulChips(); render();
+};
+// 建議問題池：第一關顯示 4 條、問完自動補位（新手引導）；
+// 第二關起只顯示 2 條非關鍵起手式，問完唔再補關鍵話題，
+// 關鍵問題要自由輸入。池問盡後第二關起唔再循環顯示已問過嘅。
+function renderSoulChips(){
+$("soulChips").innerHTML="";
+const asked=S.soulAsked||{};
+const show=CASE.soulChipShow||4;
+const pool=CASE.soulChips.filter(([,t])=>!asked[t]);
+(pool.length?pool:(show>=4?CASE.soulChips:[])).slice(0,show).forEach(([q])=>{
+const b=document.createElement("button"); b.className="chip"; b.textContent=q;
+b.onclick=()=>{ $("soulInput").value=q; askSoul();};
+$("soulChips").appendChild(b);
+});
+}
+async function askSoul(){
+if(!S.soulOn||S.over) return;
+const q=cleanInput($("soulInput"));
+if(!q){ if(!soulEmptyWarned){ soulEmptyWarned=true; sys("請先輸入問題，不要浪費香火。");} return;}
+soulEmptyWarned=false;
+$("soulInput").value="";
+const gen=stateGen;
+say("你",q);
+let topics=matchTopics(q,SOUL_TOPICS);
+if(!topics.length&&S.lastSoulTopic&&/佢|他|她|然後|跟住|之後|嬲過|再講/.test(q)) topics=[S.lastSoulTopic];
+if(!topics.length) topics=await EMB.semanticTopics(q,SOUL_TOPICS.map(t=>t[0]),"soul");
+if(gen!==stateGen||!S.soulOn||S.over) return;
+if(!topics.length){
+S.soulVague=(S.soulVague||0)+1;
+say(CASE.soulName,SOUL_VAGUE[(S.soulVague-1)%SOUL_VAGUE.length],"soul");
+sys(CASE.soulVagueHint);
+return;
+}
+// 同一話題重問會講深一層；全部話題都問盡就只剩回音，不燒香
+const fresh=topics.filter(t=>(S.soulAsked[t]||0)<SOUL_ANSWERS[t].length);
+if(!fresh.length){
+S.soulFade=(S.soulFade||0)+1;
+say(CASE.soulName,SOUL_FADE[(S.soulFade-1)%SOUL_FADE.length],"soul");
+sys("這段記憶已經問盡，不燒香。換一件事問他。");
+return;
+}
+if(S.incense<=0){ sys("香已經燒完了。"); return;}
+S.incense--; S.lastSoulTopic=topics[0];
+for(const t of fresh){
+const idx=S.soulAsked[t]||0; S.soulAsked[t]=idx+1;
+let a=(CASE.soulAnswerOverride&&CASE.soulAnswerOverride(t))||SOUL_ANSWERS[t][idx];
+if(prepCount()<4||S.offeringWrong) a=a.split("。")[0]+"……（碎片很散）";
+say(CASE.soulName,a,"soul");
+CASE.soulHook(t);
+}
+// 死者護人案件：未拆穿大話前重複追問關鍵話題＝逼太盡，壓力累積魂散
+if(CASE.soulProtectedTopics&&!(S.flags.soulDebunkStage>0)&&
+fresh.some(t=>CASE.soulProtectedTopics.includes(t)&&(S.soulAsked[t]||0)>=2)){
+if(addSoulPressure()) return;
+}
+if(S.incense<=0) sys("香燒到盡頭，魂魄開始散去。點選「送魂」結束今晚。");
+renderSoulChips(); render();
+}
+$("soulBtn").onclick=askSoul;
+$("soulInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSoul();});
+$("overburnBtn").onclick=()=>{
+if(!S.soulOn||S.over||S.overburned) return;
+S.overburned=true; S.incense+=2; S.overburnDebt=(S.overburnDebt||0)+3; S.overburnCount=(S.overburnCount||0)+1;
+$("overburnBtn").disabled=true; $("overburnBtn").textContent="燃指續香（今晚已用）";
+FX.hitStop(); FX.thud();
+say("你","（你咬破指尖，以血續香。香火驟然旺盛，指尖傳來灼痛——明日恐怕要付出代價。）");
+sys("燃指續香：香火 +2，透支明日精力（送魂後行動點 -3）。每晚只能用一次。");
+render();
+};
+// 魂魄壓力：亂出示證物／重複逼問關鍵話題累積，滿 3 魂散嗰晚完（唔死局：
+// 日間路線仍可破案，第二晚可再招）。回傳 true＝已魂散送魂。
+function addSoulPressure(){
+S.soulPressure=(S.soulPressure||0)+1;
+if(S.soulPressure>=3){
+log('<span class="bad">'+(CASE.soulScatterText||"逼得太盡，魂魄散去了，今晚到此為止。")+'</span>');
+endNight(true);
+return true;
+}
+sys("魂魄身影晃動，香火亂跳——再逼下去他會散去（壓力 "+S.soulPressure+"/3）。用物證拆穿，或者換個話題。");
+return false;
+}
+// 向魂魄出示白天物證：拆穿大話（debunk）先講真話一部分；心結/遺物令佢
+// 軟化（soften，減壓）；未化驗證物（neutral）唔加壓但提示；其餘亂出示加壓。
+$("soulConfrontBtn").onclick=()=>{
+if(!S.soulOn||S.over||!CASE.soulConfronts) return;
+const what=$("soulConfrontWhat").value;
+if(!Object.prototype.hasOwnProperty.call(S.evidence,what)){ sys("未有證物，無法出示。"); return;}
+if(S.flags["soulShown_"+what]){ sys("這件證物已經向魂魄出示過。"); return;}
+const entry=CASE.soulConfronts[what];
+if(entry){
+S.flags["soulShown_"+what]=true;
+log('<span class="soul">'+entry.text+'</span>');
+if(entry.debunk){
+S.flags.soulDebunkStage=(S.flags.soulDebunkStage||0)+1;
+S.score.confront++; FX.hitStop(); FX.thud();
+S.soulPressure=Math.max(0,(S.soulPressure||0)-1);
+// 拆穿後關鍵話題可再問真話，唔俾之前大話次數食晒答案層數
+(CASE.soulProtectedTopics||[]).forEach(t=>{ delete S.soulAsked[t];});
+if(CASE.soulDebunkHook) CASE.soulDebunkHook(S.flags.soulDebunkStage,what);
+note("拆穿魂魄大話："+entry.text);
+}else if(entry.soften){
+S.soulPressure=Math.max(0,(S.soulPressure||0)-1);
+}
+}else{
+log('<span class="bad">'+(CASE.soulRecoil||"魂魄身影晃動，不肯再說。")+'</span>');
+if(addSoulPressure()) return;
+}
+render();
+};
+function endNight(scattered){
+if(!S.soulOn) return; stateGen++; // 送魂令等緊嘅問魂答案失效，唔准繞過香火攞碎片
+const hadOffering=!!S.prep.offering;
+S.soulOn=false; S.prep.offering=false; S.offeringWrong=false; // 供品用完，第二晚要再準備
+FX.farewell();
+if(!scattered) log('<span class="soul">香煙散盡，身影慢慢淡去。天快亮了。</span>');
+const debt=S.overburnDebt||0; S.overburnDebt=0;
+if(S.night<2&&S.action<6) S.action=6; // 先補點，債務洗唔走
+const paid=Math.min(S.action,debt); S.action-=paid;
+S.overburnUnpaid=(S.overburnUnpaid||0)+(debt-paid); // AP唔夠扣嘅債記入評級，唔准免費續香
+if(S.night<2){
+sys((hadOffering?"供品已經用完，第二晚招魂要重新準備。":"今晚未備供品，第二晚招魂記得先準備供品。")+"行動點"+(debt?"補回後再扣燃指透支 "+debt+" 點，現為 "+S.action+" 點":"補回至至少 6 點")+"，讓你再查一天。");
+}else{
+sys("兩晚招魂已經用完，憑現有證據定案吧。"+(debt?"燃指透支已扣 "+paid+" 點行動點"+(debt>paid?"，未清的 "+(debt-paid)+" 點會扣評級":"")+"。":""));
+}
+$("soulBox").style.display="none"; $("endNightBtn").style.display="none"; $("overburnBtn").style.display="none";
+$("soulConfrontRow").style.display="none";
+ritualStep=0; syncRitualButtons();
+render();
+}
+$("endNightBtn").onclick=()=>endNight(false);
+
+$("confrontBtn").onclick=()=>{
+if(!S.started||S.over||S.soulOn) return;
+const who=$("confrontWho").value, what=$("confrontWhat").value;
+if(!Object.prototype.hasOwnProperty.call(SUSPECTS,who)||
+!Object.prototype.hasOwnProperty.call(S.evidence,what)){ sys("未有證物，無法拆穿。"); return;}
+// 坦白路線：三件心結證據組合一次攤開（只選一件＝普通拆穿）
+const whats=[what,$("confrontWhat2").value,$("confrontWhat3").value].filter(Boolean);
+if(whats.length>1){
+if(!CASE.confession||who!==CASE.confession.who||whats.length!==3){
+sys("組合要三件心結證據一次攤開，而且要對啱人；只選一件則是普通拆穿。"); return;}
+const need=CASE.confession.need;
+if(new Set(whats).size!==3||!need.every(id=>whats.includes(id))){
+if(S.action<=0){ sys("行動點不足，無法對質。先招魂送魂補回行動點。"); return;}
+S.action--; SUSPECTS[who].mood--;
+log('<span class="bad">'+CASE.confession.failText+'</span>');
+render(); return;
+}
+if(CASE.confession.needPrep&&!S.prep[CASE.confession.needPrep]){
+sys(CASE.confession.needRelicText); return;
+}
+S.score.confront++; FX.hitStop(); FX.thud();
+finishWin("confess");
+return;
+}
+const key=who+":"+what;
+if(S.confronted[key]){ sys("這個矛盾已經拆穿，不必再試。"); return;}
+if(S.action<=0){ sys("行動點不足，無法拆穿。先招魂送魂補回行動點，或直接指控。"); return;}
+if(CASE.confronts[key]){
+S.confronted[key]=true;
+S.score.confront++; FX.hitStop(); FX.thud();
+log('<span class="good">'+CASE.confronts[key]+'</span>');
+note("拆穿成功："+CASE.confronts[key]);
+if(CASE.confrontHook) CASE.confrontHook(who,what);
+}else{
+SUSPECTS[who].mood--;
+say(SUSPECTS[who].name,"這件事和我說的有什麼矛盾？你不要亂來。");
+if(S.action>0) S.action--;
+sys("拆穿失敗：扣 1 行動點，對方好感下降。但不鎖死，換個組合可再試。");
+}
+render();
+};
+
+// 結案：route="accuse" 證據指控／"confess" 坦白。坦白+招魂和解有評級
+// 加成；案件可設定唔招魂評級封頂 B（死者心意未明）。結局四分歧由案件數據俾。
+function finishWin(route){
+FX.bell();
+S.over=true; S.won=true; S.winRoute=route;
+log('<span class="good">'+(route==="alt"&&CASE.altWin?CASE.altWin.winText:route==="confess"&&CASE.confessionText?CASE.confessionText:CASE.winText)+'</span>');
+const bonus=(route==="confess"&&S.metSoul&&CASE.confessionBonus)||0;
+const pts=S.action+S.score.confront*3+(2-S.night)*2+(S.accuse)*4+S.hint-(S.overburnUnpaid||0)+bonus;
+const [gtS,gtA,gtB]=CASE.gradeThresholds;
+let grade=pts>=gtS?"S":pts>=gtA?"A":pts>=gtB?"B":"C";
+const capped=!!(CASE.noSoulCap&&!S.metSoul&&(grade==="S"||grade==="A"));
+if(capped) grade="B";
+// 證據硬破封頂 A：S 只留俾坦白+招魂和解，令兩條路線評級有區分
+const evidenceCapped=!!(CASE.evidenceCapA&&route!=="confess"&&grade==="S");
+if(evidenceCapped) grade="A";
+// 被屈結局（alt）：表面證據齊全成功結案，但真相未明，評級封頂 C
+const altCapped=route==="alt";
+if(altCapped) grade="C";
+log("<b>評級："+grade+"</b>（剩餘行動點 "+S.action+"、拆穿 "+S.score.confront+" 次、用去 "+S.night+" 晚招魂、指控剩餘 "+S.accuse+" 次"+(bonus?"、坦白和解加成 +"+bonus:"")+(S.overburnUnpaid?"、燃指透支未清 "+S.overburnUnpaid+" 點":"")+(capped?"、未招魂評級封頂 B":"")+(evidenceCapped?"、證據硬破未令兇手坦白，評級封頂 A":"")+(altCapped?"、證據表面齊全，但有些事說不通":"")+"）");
+// 結局台詞按路線分開：見過死者魂魄＝招魂通關（死者親口交代）；
+// 從未招魂（或招錯魂）＝不招魂通關（只有活人對話，心願無人能答）。
+const soulRoute=!!S.metSoul;
+const routeLabel=CASE.confession?(route==="confess"?"坦白・":"證據・"):"";
+log("<b>【結局："+routeLabel+(soulRoute?"招魂通關":"不招魂通關")+"】</b>");
+const endingLines=(route==="alt"&&CASE.altWin?CASE.altWin.ending
+:route==="confess"
+?(soulRoute?CASE.endingConfessionSoul:CASE.endingConfessionNoSoul)
+:(soulRoute?CASE.endingText:CASE.endingNoSoul))||CASE.endingText;
+if(Array.isArray(endingLines)) endingLines.forEach(([who,t])=>{
+if(who) say(who,t,who.includes("魂")?"soul":"");
+else log('<span class="soul">'+esc(t)+'</span>');});
+else log('<span class="soul">'+endingLines+'</span>');
+$("shareBtn").style.display="inline-block";
+syncRitualButtons(); render();
+}
+
+let accuseLockUntil=0;
+$("accuseBtn").onclick=()=>{
+if(!S.started||S.over||S.soulOn) return; // 無效指控唔郁 stateGen，唔誤殺等緊嘅問題；結案由 S.over 守衛
+if(Date.now()<accuseLockUntil) return; // 防連撳一次燒晒兩次指控
+const who=$("accuseWho").value, how=$("accuseHow").value, what=$("accuseWhat").value;
+if(!Object.prototype.hasOwnProperty.call(SUSPECTS,who)||
+!CASE.methods.some(([v])=>v===how)||
+!Object.prototype.hasOwnProperty.call(S.evidence,what)){
+sys("指控資料不完整：必須選定兇手、手法與已取得的關鍵鐵證。"); return;}
+// 證據鏈案件：三環未齊唔俾硬指控，唔扣指控次數（公平閘門，唔死局）；
+// 閘門只睇證物齊唔齊，唔洩露兇手/手法啱唔啱，唔俾免費試錯。
+if(CASE.ironChain&&what!=="frag_wish"&&what!=="frag_full"&&CASE.ironChain.flat().includes(what)){ // 魂魄真話完整版親口指證，夠定案唔使齊三環（Kanon 2026-12-20，第四關 frag_full 同例）
+const missing=CASE.ironChain.map((group,i)=>
+group.some(id=>S.evidence[id])?null:CASE.ironChainLabels[i]).filter(Boolean);
+if(missing.length){
+sys("證據鏈未齊，還欠："+missing.join("、")+"。指控未提交，不扣次數——集齊物證鏈，或者改行坦白路線。");
+return;
+}
+}
+accuseLockUntil=Date.now()+800;
+$("accuseBtn").disabled=true;
+setTimeout(()=>{ if(!S.over) $("accuseBtn").disabled=false;},800);
+S.accuse--;
+FX.gavel();
+const culprits=CASE.culprits||[CASE.culprit];
+if(culprits.includes(who)&&how===CASE.correctHow&&CASE.iron.includes(what)){
+finishWin("accuse");
+return;
+}else if(CASE.altWin&&who===CASE.altWin.who&&how===CASE.altWin.how&&CASE.altWin.iron.includes(what)){
+// 被屈者指控：假證據鏈表面齊全，成功結案（評級封頂 C，真相未明）
+finishWin("alt");
+return;
+}else if(S.accuse>0){
+if(CASE.fake.includes(what)&&CASE.fakeMsg) log('<span class="bad">'+CASE.fakeMsg+'</span>');
+else log('<span class="bad">指控不成立，證據對不上。還剩一次機會，想清楚再說。</span>');
+}else{
+S.over=true;
+log('<span class="bad">'+CASE.loseText+'</span>');
+log("<b>評級：C</b>（真相留待你重玩時揭曉）");
+}
+syncRitualButtons(); render();
+};
+
+// 重新開始：兩段確認防誤撳；死局（AP耗盡+招魂夜用完）與結案後都可重開，
+// 重開後回到選關畫面，可換關再接案。
+let restartArmed=false, restartTimer=null;
+$("restartBtn").onclick=()=>{
+if(!S.started) return;
+if(!restartArmed){ restartArmed=true; $("restartBtn").textContent="確定重新開始？";
+restartTimer=setTimeout(()=>{ restartArmed=false; $("restartBtn").textContent="重新開始";},3000); return;}
+clearTimeout(restartTimer); restartArmed=false; $("restartBtn").textContent="重新開始";
+stateGen++;
+logEl.innerHTML="";
+$("tabs").style.display="none";
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
+document.querySelectorAll("#tabs button").forEach((b,i)=>b.classList.toggle("sel",i===0));
+$("boardDetails").style.display="none"; $("boardDetails").open=false;
+$("soulBox").style.display="none"; $("endNightBtn").style.display="none"; $("overburnBtn").style.display="none";
+$("soulConfrontRow").style.display="none";
+$("shareBtn").style.display="none"; $("restartBtn").style.display="none";
+$("startBtn").disabled=false; $("caseRow").style.display="";
+$("askInput").value=""; $("soulInput").value="";
+$("accuseBtn").disabled=false; accuseLockUntil=0;
+emptyWarned=false; soulEmptyWarned=false;
+loadCase(CASE.id);
+};
+loadCase("tea");
+
+$("shareBtn").onclick=()=>{
+if(!S.won) return;
+const cv=document.createElement("canvas"); cv.width=600; cv.height=800;
+const g=cv.getContext&&cv.getContext("2d"); if(!g){sys("此環境不支援生成圖片。");return;}
+g.fillStyle="#1d1712"; g.fillRect(0,0,600,800);
+g.strokeStyle="#8a6d3b"; g.lineWidth=4; g.strokeRect(24,24,552,752);
+g.fillStyle="#e8dcc8"; g.textAlign="center";
+g.font="bold 44px serif"; g.fillText("子時問米",300,140);
+g.font="28px serif"; g.fillText(CASE.title+"結案",300,210);
+g.font="24px serif";
+g.fillText("拆穿 "+S.score.confront+" 次",300,320);
+g.fillText((S.winRoute==="confess"?"坦白結案・":"")+(S.metSoul?("招魂 "+S.night+" 晚・問米送魂"):"未點香・活人結案"),300,380);
+g.fillText("剩餘行動點 "+S.action,300,440);
+g.fillStyle="#c0392b"; g.beginPath(); g.arc(300,590,70,0,7); g.fill();
+g.fillStyle="#fff"; g.font="bold 40px serif"; g.fillText("結案",300,605);
+const a=document.createElement("a"); a.download="zishi-wenmi-card.png";
+a.href=cv.toDataURL("image/png"); a.click();
+sys("結案硃批卡已生成（不含劇透）。");
+};
+
+</script>
+</body>
+</html>
