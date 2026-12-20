@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.9.3）
+<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.9.4）
      模塊：styles.css / body.html / data-case.js / data-case2.js / data-case3.js / data-case4.js / engine.js / fx.js / embedding.js / ui.js
      改遊戲請改 src/ 模塊再行 build-space.mjs，唔好直接改呢份組裝產物。 -->
 <html lang="zh-Hant">
@@ -290,13 +290,13 @@ let TOPICS = [
 ["lastseen",/最後.*見|上次見|對上一次|幾時見|什麼時候見|最後.*講|最後.*傾|碰面|傾偈/],
 ["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|毒死|落毒|下毒|有毒|冇毒|中毒|俾人害|被人害|點樣冇咗|死了多久|死咗幾耐|什麼時候死|幾時死/],
 ["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話/],
-["backdoor",/後門|後巷|監視器|閉路電視|鎖匙|鑰匙|cam|CAM/],
+["backdoor",/鎖住|鎖咗|上鎖|邊個有匙|後門|後巷|監視器|閉路電視|鎖匙|鑰匙|cam|CAM/],
 ["medicine",/藥|丸仔/],
 ["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼/],
-["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|卡數|還清|找清|找數|帳目|賬目|盤數|街數|追數|手頭緊|遺囑/],
+["money",/掹水|錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|卡數|還清|找清|找數|帳目|賬目|盤數|街數|追數|手頭緊|遺囑/],
 ["shop",/賣舖|賣店|賣掉|店面|頂手|頂讓|出售|盤給|盤讓|轉手|易手|結業|唔捨得|捨唔捨得|租約|租金|接手|話事|執笠|執唔執|會唔會執/],
-["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
-["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["relationship",/傾得埋|傾唔傾得埋|傾得嚟|關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
+["health",/個心唔好|個心唔掂|心臟唔好|身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
 ["tea",/茶杯|壺|斟|沖的|沖嘅|沖㗎|邊個沖|泡的|飲茶|喝茶|那杯茶|杯茶|什麼茶|咩茶|邊隻茶|邊款茶|哪種茶|飲開|喝慣|飲咗|幾多杯|瞓前|睡前|掂過/],
 ["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤/],
 ["food",/鍾意食|鍾意邊|喜歡吃|愛吃|點心|供品|祭品|拜.*用|最愛|蓮蓉|祭拜|啱食|喜好|嗜好|興趣/],
@@ -477,7 +477,7 @@ coldOpen:"23:58，茶樓後房。翻倒的茶杯邊，一縷殘響未散：「�
 intro:[
 "殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。",
 "茶樓老闆陳福生，68歲，今早被伙計發現死在店裡，表面像是心臟病發。嫌疑人三名：合夥人羅志強、兒子陳子軒、老伙計輝叔。白天查活人，夜晚……你說可以招魂。記住，準備未齊全不要亂開壇。"],
-startSys:"行動點 14。盤問、搜證、準備供品都要使用。指控最多 2 次。",
+startSys:"行動點 14。盤問、搜證、準備供品都要使用。指控最多 2 次。唔招魂可以破案，但評級封頂 B。",
 askPlaceholder:"自由輸入問題…例如：你當晚去了哪裡？有沒有回過茶樓？",
 soulPlaceholder:"自由問死者…例如：那晚你聞到了什麼？你有什麼話想對子軒說？",
 chips:{
@@ -691,18 +691,18 @@ const FERRY_TOPICS = [
 ["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話/],
 ["bottle",/酒樽|酒瓶|支酒|飲酒|喝酒|醉酒|酒味|邊個放.*酒|誰放.*酒/],
 ["kettle",/熱水壺|水壺|壺|熱水|飲水|喝水/],
-["gate",/閘機|密碼|管理員|出閘|入閘|閘口/],
-["labref",/化驗所|化驗|驗毒|檢驗/],
+["gate",/閘入去|入閘睇|閘機|密碼|管理員|出閘|入閘|閘口/],
+["labref",/驗嘢|拎去驗|攞去驗|邊度驗|去邊驗|化驗所|化驗|驗毒|檢驗/],
 ["tide",/潮汐|潮退|潮漲|水位|靠岸時間|幾點靠岸|航程|礁石/],
 ["compass",/羅盤|遺物|工具箱/],
 ["smuggling",/私運|走私|貨物|箱子|冇登記|沒登記|未登記/],
 ["witness",/目擊|見到.*(飲|酒|樽|入|進)|看到.*(飲|酒|樽|入|進)|親眼/],
-["backdoor",/駕駛艙.*鑰匙|鑰匙|鎖匙|邊個有.*匙|誰有.*鑰匙/],
+["backdoor",/鎖住|鎖咗|上鎖|邊個有匙|駕駛艙.*鑰匙|鑰匙|鎖匙|邊個有.*匙|誰有.*鑰匙/],
 ["medicine",/藥|鎮靜|安眠/],
 ["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|落船|上船|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼/],
-["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
-["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
-["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["money",/掹水|盤數|錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
+["relationship",/傾得埋|傾唔傾得埋|傾得嚟|關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend/],
+["health",/個心唔好|個心唔掂|心臟唔好|身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
 ["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|證件/],
 ["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|拜.*用|最愛|祭拜|啱食|喜好|嗜好|興趣|鹹魚|粥/],
 ["mastercall",/師父|點叫|怎麼叫|怎麼稱呼|如何稱呼|稱呼|外號|嗌佢|佢叫|他叫/],
@@ -871,7 +871,7 @@ coldOpen:"23:58，碼頭燈塔下。霧裡一縷殘響未散：「……水好�
 intro:[
 "殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。這一關，證據不會自己送上門。",
 "離島渡輪船長何海生，61歲，霧夜最後一班船後被發現死在駕駛艙，表面像是醉酒駕駛擦礁失救。嫌疑人三名：輪機員阿強（死者徒弟）、售票員阿珍、常客乘客老伯。有人在說謊，也有人放了假證據——小心求證。"],
-startSys:"行動點 12，不夠搜遍所有地方，要取捨。盤問、搜證、準備供品都要使用。指控最多 2 次。",
+startSys:"行動點 12，不夠搜遍所有地方，要取捨。盤問、搜證、準備供品都要使用。指控最多 2 次。唔招魂可以破案，但評級封頂 B。",
 askPlaceholder:"自由輸入問題…例如：你當晚幾點落船？酒樽是誰放的？",
 soulPlaceholder:"自由問死者…例如：那壺水是什麼味道？誰叫你師父？",
 chips:{
@@ -1137,14 +1137,14 @@ off:["年輕人，問話要有禮貌。","我老了，記性不好，不要捉�
 };
 const OPERA_TOPICS = [
 ["challenge",/講大話|說謊|唔信|不信|老實講|老實交代|扮嘢|報警|心虛|手震|講真話|坦白|你殺|殺咗|殺人|是不是你做|係咪你做|你做嘅|你放火|係你放|你推|認唔認|認罪|招供|自首/],
-["apprentice_state",/阿駿.*(近況|最近|瞓|睡|精神|狀態|情緒|心情|點樣|怎樣|喊|哭)|瞓唔着|睡不著|失眠|安眠藥|黑眼圈|心結|瞓得好|瞓得唔好|瞓得點|瞓成點|瞓得差|瞓唔好|睡得好|睡得怎樣|睡得如何|睡不好|扎醒|嚇醒|驚醒|半夜醒|瞓唔冧|唔夠瞓|唔夠睡|瞓唔夠|成晚瞓|瞓覺|睡覺|做噩夢|發噩夢|眼紅|眼腫|內疚|愧疚|自責|後悔|崩潰|心情差|壓力大/],
-["repertoire",/夜渡寒江|名劇|看家戲|唔敢唱|不敢唱|唔肯唱|不肯唱|推戲|戲單|唱.*師父.*戲|師父教.*戲|上台.*驚|驚.*上台|唔上台|不上台|上台唱|登台|唔想唱|不想唱|唔願唱|不願唱|推咗.*場|推了.*場|推場|唔唱|不唱|唱唔到|唱不了|唱唔唱|幾時唱|幾時再唱|鑼鼓.*驚|驚鑼鼓|怕唱|驚唱/],
+["apprentice_state",/瞓得冧|瞓得好冧|冧唔冧|阿駿.*(近況|最近|瞓|睡|精神|狀態|情緒|心情|點樣|怎樣|喊|哭)|瞓唔着|睡不著|失眠|安眠藥|黑眼圈|心結|瞓得好|瞓得唔好|瞓得點|瞓成點|瞓得差|瞓唔好|睡得好|睡得怎樣|睡得如何|睡不好|扎醒|嚇醒|驚醒|半夜醒|瞓唔冧|唔夠瞓|唔夠睡|瞓唔夠|成晚瞓|瞓覺|睡覺|做噩夢|發噩夢|眼紅|眼腫|內疚|愧疚|自責|後悔|崩潰|心情差|壓力大/],
+["repertoire",/唔肯再唱|唔再唱|再唱嗰齣|嗰齣戲|那齣戲|齣戲|夜渡寒江|名劇|看家戲|唔敢唱|不敢唱|唔肯唱|不肯唱|推戲|戲單|唱.*師父.*戲|師父教.*戲|上台.*驚|驚.*上台|唔上台|不上台|上台唱|登台|唔想唱|不想唱|唔願唱|不願唱|推咗.*場|推了.*場|推場|唔唱|不唱|唱唔到|唱不了|唱唔唱|幾時唱|幾時再唱|鑼鼓.*驚|驚鑼鼓|怕唱|驚唱/],
 ["tablet",/牌位|供奉|偷供|上香|香爐|香火|拜師父|供.*師父|拜祭|祭拜|點香|燒香|香灰|供住|供咗|靈位|神主牌|上咗香|點咗香/],
 ["headinjury",/頭傷|撞傷|傷口|撞到頭|頭部.*傷|枱角|昏迷|跌倒|推跌|推倒|燒傷|生活反應|驗屍/],
 ["fan",/摺扇|扇面|戲比天大|遺物|把扇|扇子/],
 ["lighter",/打火機|火機/],
 ["can",/火水罐|火水|煤油/],
-["insurance",/火險|保險|保額|賠償/],
+["insurance",/有得賠|邊個賠|賠俾邊個|賠幾多|邊個有錢賠|火險|保險|保額|賠償/],
 ["fire",/起火|火災|縱火|放火|火警|燒死|火源|點著|點着|香燭|燒著|燒着|點燃|助燃|邊個放火|誰放火/],
 ["witness",/目擊|親眼|聽到.*(爭吵|吵|聲|什麼|乜)|見到.*(入|進|走|離開)|爭吵聲|吵聲|聽見|聽唔聽到|見唔見到|有冇見到/],
 ["person_apprentice",/阿駿|何家駿|徒弟/],
@@ -1157,9 +1157,9 @@ const OPERA_TOPICS = [
 ["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|俾人害|被人害|點樣冇咗|死了多久|死咗幾耐|什麼時候死|幾時死|點解死|為何死|點樣死|枉死|冤死|謀殺|他殺|自殺/],
 ["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個講緊大話|邊個做|誰做的|邊個落手/],
 ["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|匿埋|在哪裡|在哪|何處|何方|幾點|散場|離開|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|最後走|做過啲乜|做過什麼|做了什麼|喺邊|去邊|到邊/],
-["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
-["relationship",/關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend|師徒|反面|決裂|鬧翻|唔和|不和/],
-["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["money",/掹水|盤數|錢|債|欠|爭人|財務|生意|虧|蝕|薪水|薪資|人工|出糧|糧|債務|還清|找清|找數|帳目|賬目|手頭緊|遺囑|借錢|借咗/],
+["relationship",/傾得埋|傾唔傾得埋|傾得嚟|關係|感情|鬧過?交|鬧[^，。？]{0,3}次交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|熟不熟|交情|friend|師徒|反面|決裂|鬧翻|唔和|不和/],
+["health",/個心唔好|個心唔掂|心臟唔好|身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
 ["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|生辰帖/],
 ["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|拜.*用|最愛|祭拜|啱食|喜好|嗜好|興趣|紅豆沙|糖水|鍾意飲|喜歡喝|愛喝|飲乜|喝什麼/],
 ["troupe_future",/離團|電視台|前途|解散|散班|戲班.*(點|怎樣|如何|散)|離開戲班|跳槽|出走/],
@@ -1350,7 +1350,7 @@ soulChipShow:2,
 soulChips:[
 ["你有什麼心願？","wish"],["你年輕時是怎樣學戲的？","past"],
 ["戲迷還好嗎？","audience"],["死後那邊是怎樣的？","afterlife"]],
-soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（味道、聲音）、身邊的人（阿駿、阿玲、馬老闆、阿棠）和放不下的心願——但關鍵問題他可能不肯說真話，要用物證拆穿。換個方向問，或點選建議問題。",
+soulVagueHint:"魂魄沒有反應，這句不燒香。他記得的是感官碎片（味道、聲音）、身邊的人（阿駿、阿玲、馬老闆、阿棠）和放不下的心願——換個方向問，或點選建議問題。",
 ritualMsgs:["在台口擺好三炷清香，香煙筆直。","硃砂寫下死者八字，壓在摺扇之下。","搖鈴唸請魂咒，鈴聲混著灰燼的氣味。"],
 summonText:"子時。香煙筆直上升，台口溫度降了下來。一個身影坐在化妝枱前，好像還在卸妝，背對著你。",
 soulGreeting:"……戲散了嗎？鑼鼓……怎麼停了？",
@@ -1711,7 +1711,7 @@ const HALL_TOPICS = [
 ["knife",/柴刀|把刀|兇刀|刀柄|利器/],
 ["shirt",/血衣|血衫|衫.*血|衣服.*血|恤衫/],
 ["will_land",/遺囑|分地|祖地|分給|分俾|改遺囑|地契|分家|啲地點分|地點分|點分啲地|點樣分地|俾外人攞走|外人攞走|俾外人|邊個分到地|地分俾邊個/],
-["hallkey",/鎖匙|鑰匙|祠堂門|邊個有匙|邊個開門|開祠堂/],
+["hallkey",/鎖住|鎖咗|上鎖|鎖匙|鑰匙|祠堂門|邊個有匙|邊個開門|開祠堂/],
 ["witness",/目擊|親眼|聽到.*(聲|什麼|乜|說話|爭吵)|聽見|幾把聲|幾個人.*聲|聲音|動靜|見到.*(入|進|走|離開)|有冇見到|見唔見到|咩都話唔記得|乜都話唔記得|咩都唔記得|乜都唔記得|守夜瞓着|守夜瞓著|守夜瞓|瞓着咗|瞓著咗|係咪瞓咗/],
 ["drunk",/醉|飲酒|喝酒|米酒|打鼾|鼾聲|酒席|幾多酒|多少酒|飲咗幾多|喝了多少|幾醉|醉到咩程度|飲到點/],
 ["person_cheng",/阿誠|林阿誠|女婿|姐夫|入贅|贅婿|上門女婿/],
@@ -1726,9 +1726,9 @@ const HALL_TOPICS = [
 ["deathopinion",/死因|怎麼死|怎樣死|點死|為什麼死|死.*原因|害死|俾人害|被人害|什麼時候死|幾時死|點解死|為何死|點樣死|枉死|冤死|謀殺|他殺|自殺/],
 ["suspectopinion",/可疑|兇手|誰殺|邊個殺|懷疑|動機|嫌疑|最憎|憎佢|邊個講大話|誰說謊|邊個做|誰做的|邊個落手/],
 ["alibi",/當晚|嗰晚|尋晚|琴晚|琴日|昨晚|昨夜|昨天|案發|去向|行蹤|不在場|不在現場|人證|(喺|去|到)邊度|去咗邊|在哪裡|在哪|何處|何方|幾點|離開|返過|回過|回去|回來|回家|出門|什麼時候|出過門|跟誰在一起|同邊個一齊|做過啲乜|做過什麼|做了什麼|喺邊|去邊|到邊/],
-["money",/錢|債|欠|爭人|財務|生意|虧|蝕|薪水|人工|債務|還清|帳目|賬目|手頭緊|借錢|借咗/],
-["relationship",/關係|感情|鬧過?交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|交情|反面|決裂|鬧翻|唔和|不和/],
-["health",/身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
+["money",/掹水|盤數|錢|債|欠|爭人|財務|生意|虧|蝕|薪水|人工|債務|還清|帳目|賬目|手頭緊|借錢|借咗/],
+["relationship",/傾得埋|傾唔傾得埋|傾得嚟|關係|感情|鬧過?交|嗌過?交|吵架|吵過|爭吵|爭執|相處|夾唔夾|唔夾|拗撬|頂嘴|嘈|識咗幾耐|認識多久|老友|熟唔熟|交情|反面|決裂|鬧翻|唔和|不和/],
+["health",/個心唔好|個心唔掂|心臟唔好|身體|心臟|病|健康|服藥|食藥|臉色|面色|血壓|精神|不舒服|唔舒服/],
 ["birth",/生辰|八字|生日|出生|出世|生肖|屬咩|屬什麼|哪一年.*生|命盤|族譜/],
 ["food",/鍾意食|鍾意邊|喜歡吃|愛吃|供品|祭品|最愛|啱食|喜好|嗜好|興趣|臘味飯|鍾意飲|喜歡喝|愛喝|飲乜|喝什麼/],
 ];
@@ -1881,7 +1881,7 @@ coldOpen:"23:58，圍村祠堂天井。神枱的燈忽明忽暗，一縷殘響�
 intro:[
 "殘響聚不住。要聽死者說話，必須先備齊生辰、遺物、供品與踩點，子時正式開壇。",
 "陳氏族長陳滿堂，72歲，那晚死在祠堂神枱前，胸口有刀傷。嫌疑人五名：外來女婿阿誠、族長三個兒子永昌永盛永康、祠堂看更福伯。阿誠的柴刀在現場，血衣在他家搜出，三兄弟一致指證他那晚提刀從側門出來——證據表面上，已經齊全。"],
-startSys:"行動點 12，嫌疑人 5 名，要分配問誰、搜哪裡。指控最多 2 次；鐵證鏈未齊的指控不扣次數。唔招魂可以破案。",
+startSys:"行動點 12，嫌疑人 5 名，要分配問誰、搜哪裡。指控最多 2 次；鐵證鏈未齊的指控不扣次數。唔招魂可以破案，但評級封頂 B。",
 askPlaceholder:"自由輸入問題…例如：你當晚去了哪裡？阿誠幾點入祠堂？",
 soulPlaceholder:"自由問死者…例如：那晚你聽到了什麼聲音？你有什麼心願？",
 chips:{
@@ -2100,7 +2100,7 @@ let S;
 function reset(){
 S={started:false,over:false,won:false,action:CASE.actionPoints,incense:0,night:0,accuse:2,hint:3,
 who:Object.keys(CASE.suspects)[0],prep:{},knowFood:false,foodParts:{},flags:{},offeringWrong:false,evidence:{},notes:[],
-confronted:{},soulOn:false,metSoul:false,soulAsked:{},offCount:0,score:{confront:0},overburned:false,overburnDebt:0,overburnCount:0,overburnUnpaid:0,soulPressure:0,winRoute:null};
+confronted:{},confrontTotal:0,confrontScored:{},soulOn:false,metSoul:false,soulAsked:{},offCount:0,score:{confront:0},overburned:false,overburnDebt:0,overburnCount:0,overburnUnpaid:0,soulPressure:0,winRoute:null};
 for(const k in CASE.suspects) CASE.suspects[k].mood=0;
 }
 reset();
@@ -2150,6 +2150,20 @@ log('<span class="good">'+label+' ✓</span>');}}
 function knowFood(){ if(!S.knowFood){S.knowFood=true;
 sys("知道死者喜好了，可以到「招魂準備」準備供品。");}}
 function prepCount(){ return Object.keys(PREP).filter(k=>S.prep[k]).length;}
+// 拆穿計分封頂（子代理惡意測試：成功免費、跨對象刷同一證據可刷 19 次）：
+// 計分拆穿上限 4 次；同一證據喺活人之間跨對象只計第一次（魂魄出示係
+// 另一套機制，key 分開計，另有 stage 規則，唔食 canonical 路線嘅分）；
+// 魂魄拆穿 stage>2 由呼叫方傳 eligible=false，唔再加分。拆穿本身照成功、
+// 照俾對白/證據（例如撬開福伯），只係唔再刷分。confrontTotal 記實際次數。
+const CONFRONT_SCORE_CAP=4;
+function gainConfrontScore(evidenceId,eligible){
+S.confrontTotal=(S.confrontTotal||0)+1;
+if(eligible===false) return false;
+if(evidenceId&&S.confrontScored[evidenceId]) return false;
+if(S.score.confront>=CONFRONT_SCORE_CAP) return false;
+if(evidenceId) S.confrontScored[evidenceId]=true;
+S.score.confront++; return true;
+}
 
 
 
@@ -2230,10 +2244,10 @@ const EMB = (() => {
   const PROTO = {
     ask: {
       alibi:["你昨晚去了哪裡","案發當晚你的行蹤","那晚你有沒有回過茶樓","你什麼時候離開茶樓","那天晚上你人在哪裡"],
-      money:["你欠了多少錢","財務狀況如何","有沒有拖欠薪水","你有沒有欠債","生意虧損嚴重嗎","你手頭緊不緊","你經濟上有沒有困難"],
+      money:["有沒有掹水挪用公款","舖頭盤數怎樣","你欠了多少錢","財務狀況如何","有沒有拖欠薪水","你有沒有欠債","生意虧損嚴重嗎","你手頭緊不緊","你經濟上有沒有困難"],
       shop:["你想賣掉這家店嗎","為什麼要賣店","茶樓會不會轉手給別人","店面打算頂讓嗎"],
-      relationship:["你和死者關係如何","你們吵過架嗎","你跟他感情好不好","你們平常相處如何"],
-      health:["死者身體狀況如何","他心臟有問題嗎","他平常身體好嗎"],
+      relationship:["你們傾得埋嗎","你和死者關係如何","你們吵過架嗎","你跟他感情好不好","你們平常相處如何"],
+      health:["他個心是不是不好","死者身體狀況如何","他心臟有問題嗎","他平常身體好嗎"],
       tea:["那杯茶是誰泡的","死者喝什麼茶","他每晚喝的那杯茶","茶是他自己沖的嗎"],
       birth:["死者的生日是什麼時候","生辰八字","他什麼時候出生的"],
       food:["死者愛吃什麼點心","供品要準備什麼","他最喜歡吃什麼","哪種點心合他口味"],
@@ -2242,7 +2256,7 @@ const EMB = (() => {
       lastseen:["你最後一次見死者是什麼時候","你們最後一次見面是什麼時候","上次見到他是什麼時候"],
       deathopinion:["你覺得他是怎麼死的","死因是什麼","他是病死還是被人害死的"],
       suspectopinion:["你懷疑誰是兇手","誰最可疑","你覺得是誰害死他的"],
-      backdoor:["後門鑰匙在誰手上","後巷監視器拍到什麼","誰能從後門進來"],
+      backdoor:["門鎖住了誰有鑰匙","後門鑰匙在誰手上","後巷監視器拍到什麼","誰能從後門進來"],
       medicine:["死者吃的是什麼藥","藥瓶在哪裡","他平常服什麼藥"],
       person_son:["死者的兒子是怎樣的人","陳子軒是誰","你對陳子軒有什麼了解","死者的獨生子是怎樣的人"],
       person_partner:["合夥人是怎樣的人","羅志強是誰","你對羅志強有什麼了解"],
@@ -2254,8 +2268,8 @@ const EMB = (() => {
       person_bak:["老伯是怎樣的人","常客老伯是誰","你對老伯有什麼了解"],
       bottle:["酒樽是誰放的","船長有沒有飲酒","駕駛艙那支酒是怎麼回事"],
       kettle:["熱水壺是誰的","船長喝的那壺水","誰碰過熱水壺"],
-      gate:["閘機密碼找誰","管理員在哪裡","出閘紀錄怎樣查"],
-      labref:["哪間化驗所肯夜晚收件","證物拿去哪裡化驗","附近有化驗所嗎"],
+      gate:["怎樣閘進去看紀錄","閘機密碼找誰","管理員在哪裡","出閘紀錄怎樣查"],
+      labref:["證物拿去哪裡驗","哪間化驗所肯夜晚收件","證物拿去哪裡化驗","附近有化驗所嗎"],
       tide:["最後一班船幾點靠岸","潮汐表寫什麼","船什麼時候進港"],
       compass:["舊羅盤在哪裡","船長的遺物在哪","工具箱裡有什麼"],
       smuggling:["船上有沒有私運貨物","那些沒登記的箱子是怎麼回事","走私的事你知道多少"],
@@ -2268,9 +2282,9 @@ const EMB = (() => {
       fire:["戲棚是怎樣起火的","火災是意外還是有人放火","起火原因是什麼"],
       lighter:["打火機是誰的","現場那個打火機是怎麼回事"],
       can:["火水罐是誰拿的","那罐火水放在哪裡"],
-      insurance:["火險保額有多少","保險受益人是誰","戲班買了什麼保險"],
-      repertoire:["阿駿為什麼不肯唱師父的名劇","夜渡寒江這齣戲怎樣","他推掉了哪幾場戲"],
-      apprentice_state:["阿駿最近狀態怎樣","他是不是睡不著覺","阿駿精神好不好"],
+      insurance:["誰有得賠","火險保額有多少","保險受益人是誰","戲班買了什麼保險"],
+      repertoire:["他不肯再唱那齣戲","阿駿為什麼不肯唱師父的名劇","夜渡寒江這齣戲怎樣","他推掉了哪幾場戲"],
+      apprentice_state:["阿駿睡得沉不沉","阿駿最近狀態怎樣","他是不是睡不著覺","阿駿精神好不好"],
       tablet:["有人偷偷供奉師父牌位嗎","更衣室的香火是怎麼回事"],
       headinjury:["死者頭上的傷是怎樣來的","驗屍報告寫了什麼","他是跌倒撞傷頭的嗎"],
       fan:["師父的摺扇放在哪裡","那把摺扇是死者的遺物嗎"],
@@ -2719,7 +2733,7 @@ say(CASE.soulName,SOUL_FADE[(S.soulFade-1)%SOUL_FADE.length],"soul");
 sys("這段記憶已經問盡，不燒香。換一件事問他。");
 return;
 }
-if(S.incense<=0){ sys("香已經燒完了。"); return;}
+if(S.incense<=0){ sys(S.overburned?"香已經燒完了。點選「送魂」結束今晚。":"香已經燒完了。點選「送魂」結束今晚，或「燃指續香」續香後再問。"); return;}
 S.incense--; S.lastSoulTopic=topics[0];
 for(const t of fresh){
 const idx=S.soulAsked[t]||0; S.soulAsked[t]=idx+1;
@@ -2734,7 +2748,7 @@ fresh.some(t=>CASE.soulProtectedTopics.includes(t)&&(S.soulAsked[t]||0)>=2)){
 if(addSoulPressure()) return;
 }
 warnDropped(matchedSoul.dropped);
-if(S.incense<=0) sys("香燒到盡頭，魂魄開始散去。點選「送魂」結束今晚。");
+if(S.incense<=0) sys(S.overburned?"香燒到盡頭，魂魄開始散去。點選「送魂」結束今晚。":"香燒到盡頭，魂魄開始散去。點選「送魂」結束今晚，或「燃指續香」再續兩截香。");
 renderSoulChips(); render();
 }
 $("soulBtn").onclick=askSoul;
@@ -2764,6 +2778,8 @@ return false;
 // 軟化（soften，減壓）；未化驗證物（neutral）唔加壓但提示；其餘亂出示加壓。
 $("soulConfrontBtn").onclick=()=>{
 if(!S.soulOn||S.over||!CASE.soulConfronts) return;
+// 香火燒盡唔准出示證物拆穿，繞過香火限制（子代理惡意測試）
+if(S.incense<=0){ sys(S.overburned?"香已經燒完了，不能再向魂魄出示證物——點選「送魂」結束今晚。":"香已經燒完了，不能再向魂魄出示證物——點選「送魂」結束今晚，或「燃指續香」續香後再出示。"); return;}
 const what=$("soulConfrontWhat").value;
 if(!Object.prototype.hasOwnProperty.call(S.evidence,what)){ sys("未有證物，無法出示。"); return;}
 if(S.flags["soulShown_"+what]){ sys("這件證物已經向魂魄出示過。"); return;}
@@ -2773,7 +2789,7 @@ S.flags["soulShown_"+what]=true;
 log('<span class="soul">'+entry.text+'</span>');
 if(entry.debunk){
 S.flags.soulDebunkStage=(S.flags.soulDebunkStage||0)+1;
-S.score.confront++; FX.hitStop(); FX.thud();
+gainConfrontScore('soul:'+what,S.flags.soulDebunkStage<=2); FX.hitStop(); FX.thud();
 S.soulPressure=Math.max(0,(S.soulPressure||0)-1);
 // 拆穿後關鍵話題可再問真話，唔俾之前大話次數食晒答案層數
 (CASE.soulProtectedTopics||[]).forEach(t=>{ delete S.soulAsked[t];});
@@ -2833,7 +2849,7 @@ render(); return;
 if(CASE.confession.needPrep&&!S.prep[CASE.confession.needPrep]){
 sys(CASE.confession.needRelicText); return;
 }
-S.score.confront++; FX.hitStop(); FX.thud();
+gainConfrontScore(null); FX.hitStop(); FX.thud();
 finishWin("confess");
 return;
 }
@@ -2842,7 +2858,7 @@ if(S.confronted[key]){ sys("這個矛盾已經拆穿，不必再試。"); return
 if(S.action<=0){ sys("行動點不足，無法拆穿。先招魂送魂補回行動點，或直接指控。"); return;}
 if(CASE.confronts[key]){
 S.confronted[key]=true;
-S.score.confront++; FX.hitStop(); FX.thud();
+gainConfrontScore('living:'+what); FX.hitStop(); FX.thud();
 log('<span class="good">'+CASE.confronts[key]+'</span>');
 note("拆穿成功："+CASE.confronts[key]);
 if(CASE.confrontHook) CASE.confrontHook(who,what);
@@ -2856,31 +2872,33 @@ render();
 };
 
 // 結案：route="accuse" 證據指控／"confess" 坦白。坦白+招魂和解有評級
-// 加成；案件可設定唔招魂評級封頂 B（死者心意未明）。結局四分歧由案件數據俾。
+// 加成；四關一律唔招魂評級封頂 B（死者心意未明，Kanon 批准規則，
+// 子代理測試發現之前只第三關 enforce）。結局分歧由案件數據俾。
 function finishWin(route){
 FX.bell();
 S.over=true; S.won=true; S.winRoute=route;
 // 結案文跟實際路線：拆穿 0 次唔好寫「謊言也拆穿了」，用 winTextNoConfront
-log('<span class="good">'+(route==="alt"&&CASE.altWin?CASE.altWin.winText:route==="confess"&&CASE.confessionText?CASE.confessionText:S.score.confront===0&&CASE.winTextNoConfront?CASE.winTextNoConfront:CASE.winText)+'</span>');
+log('<span class="good">'+(route==="alt"&&CASE.altWin?CASE.altWin.winText:route==="confess"&&CASE.confessionText?CASE.confessionText:(S.confrontTotal||0)===0&&CASE.winTextNoConfront?CASE.winTextNoConfront:CASE.winText)+'</span>');
 const bonus=(route==="confess"&&S.metSoul&&CASE.confessionBonus)||0;
 const pts=S.action+S.score.confront*3+(2-S.night)*2+(S.accuse)*4+S.hint-(S.overburnUnpaid||0)+bonus;
 const [gtS,gtA,gtB]=CASE.gradeThresholds;
 let grade=pts>=gtS?"S":pts>=gtA?"A":pts>=gtB?"B":"C";
-const capped=!!(CASE.noSoulCap&&!S.metSoul&&(grade==="S"||grade==="A"));
+const capped=!!(!S.metSoul&&route!=="alt"&&(grade==="S"||grade==="A"));
 if(capped) grade="B";
 // 證據硬破封頂 A：S 只留俾坦白+招魂和解，令兩條路線評級有區分
-const evidenceCapped=!!(CASE.evidenceCapA&&route!=="confess"&&grade==="S");
+const evidenceCapped=!!(CASE.evidenceCapA&&route!=="confess"&&route!=="alt"&&grade==="S");
 if(evidenceCapped) grade="A";
 // 被屈結局（alt）：表面證據齊全成功結案，但真相未明，評級封頂 C
 const altCapped=route==="alt";
 if(altCapped) grade="C";
 S.grade=grade; // 評級單一來源：結案文同硃批卡共用，唔好兩處各計各
-log("<b>評級："+grade+"</b>（剩餘行動點 "+S.action+"、拆穿 "+S.score.confront+" 次、用去 "+S.night+" 晚招魂、指控剩餘 "+S.accuse+" 次"+(bonus?"、坦白和解加成 +"+bonus:"")+(S.overburnUnpaid?"、燃指透支未清 "+S.overburnUnpaid+" 點":"")+(capped?"、未招魂評級封頂 B":"")+(evidenceCapped?"、證據硬破未令兇手坦白，評級封頂 A":"")+(altCapped?"、證據表面齊全，但有些事說不通":"")+"）");
+log("<b>評級："+grade+"</b>（剩餘行動點 "+S.action+"、拆穿 "+(S.confrontTotal||0)+" 次"+((S.confrontTotal||0)>S.score.confront?"（計分拆穿 "+S.score.confront+" 次，同一證據跨對象、魂魄拆穿第三段起及封頂後不再加分）":"")+"、用去 "+S.night+" 晚招魂、指控剩餘 "+S.accuse+" 次"+(bonus?"、坦白和解加成 +"+bonus:"")+(S.overburnUnpaid?"、燃指透支未清 "+S.overburnUnpaid+" 點":"")+(capped?"、未招魂評級封頂 B":"")+(evidenceCapped?"、證據硬破未令兇手坦白，評級封頂 A":"")+(altCapped?"、證據表面齊全，但有些事說不通":"")+"）");
 // 結局台詞按路線分開：見過死者魂魄＝招魂通關（死者親口交代）；
 // 從未招魂（或招錯魂）＝不招魂通關（只有活人對話，心願無人能答）。
 const soulRoute=!!S.metSoul;
 const routeLabel=CASE.confession?(route==="confess"?"坦白・":"證據・"):"";
-log("<b>【結局："+routeLabel+(soulRoute?"招魂通關":"不招魂通關")+"】</b>");
+// 冤案（alt）結局唔係通關，招過魂都唔准寫「招魂通關」（盲玩測試）
+log("<b>【結局："+(route==="alt"?"冤案結案":routeLabel+(soulRoute?"招魂通關":"不招魂通關"))+"】</b>");
 const endingLines=(route==="alt"&&CASE.altWin?CASE.altWin.ending
 :route==="confess"
 ?(soulRoute?CASE.endingConfessionSoul:CASE.endingConfessionNoSoul)
@@ -2893,11 +2911,14 @@ $("shareBtn").style.display="inline-block";
 syncRitualButtons(); render();
 }
 
-let accuseLockUntil=0;
+let accuseLockUntil=0, accuseLockHinted=false;
 $("accuseBtn").onclick=()=>{
 if(S.soulOn){ sys("魂魄仍在壇前，不能在此時指控——先點選「送魂」結束今晚，再作指控。指控未提交，不扣次數。"); return;}
 if(!S.started||S.over) return; // 無效指控唔郁 stateGen，唔誤殺等緊嘅問題；結案由 S.over 守衛
-if(Date.now()<accuseLockUntil) return; // 防連撳一次燒晒兩次指控
+if(Date.now()<accuseLockUntil){ // 防連撳一次燒晒兩次指控；俾提示，唔好靜默無反應（盲玩測試）
+if(!accuseLockHinted){ accuseLockHinted=true;
+sys("指控剛提交，防連撳鎖定中——等一下再看結果，不用連撳，也不會多扣一次指控次數。");}
+return;}
 const who=$("accuseWho").value, how=$("accuseHow").value, what=$("accuseWhat").value;
 if(!Object.prototype.hasOwnProperty.call(SUSPECTS,who)||
 !CASE.methods.some(([v])=>v===how)||
@@ -2913,9 +2934,7 @@ sys("證據鏈未齊，還欠："+missing.join("、")+"。指控未提交，不�
 return;
 }
 }
-accuseLockUntil=Date.now()+800;
-$("accuseBtn").disabled=true;
-setTimeout(()=>{ if(!S.over) $("accuseBtn").disabled=false;},800);
+accuseLockUntil=Date.now()+800; accuseLockHinted=false;
 S.accuse--;
 FX.gavel();
 const culprits=CASE.culprits||[CASE.culprit];
@@ -2956,7 +2975,7 @@ $("soulConfrontRow").style.display="none";
 $("shareBtn").style.display="none"; $("restartBtn").style.display="none";
 $("startBtn").disabled=false; $("caseRow").style.display="";
 $("askInput").value=""; $("soulInput").value="";
-$("accuseBtn").disabled=false; accuseLockUntil=0;
+$("accuseBtn").disabled=false; accuseLockUntil=0; accuseLockHinted=false;
 emptyWarned=false; soulEmptyWarned=false;
 loadCase(CASE.id);
 };
@@ -2972,7 +2991,7 @@ g.fillStyle="#e8dcc8"; g.textAlign="center";
 g.font="bold 44px serif"; g.fillText("子時問米",300,140);
 g.font="28px serif"; g.fillText(CASE.title+"結案",300,210);
 g.font="24px serif";
-g.fillText("拆穿 "+S.score.confront+" 次",300,320);
+g.fillText("拆穿 "+(S.confrontTotal||0)+" 次",300,320);
 g.fillText((S.winRoute==="confess"?"坦白結案・":"")+(S.metSoul?("招魂 "+S.night+" 晚・問米送魂"):"未點香・活人結案"),300,380);
 g.fillText("剩餘行動點 "+S.action,300,440);
 g.fillText("評級："+(S.grade||"C"),300,500);
