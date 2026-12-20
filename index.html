@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.8.0）
+<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.9.2）
      模塊：styles.css / body.html / data-case.js / data-case2.js / data-case3.js / data-case4.js / engine.js / fx.js / embedding.js / ui.js
      改遊戲請改 src/ 模塊再行 build-space.mjs，唔好直接改呢份組裝產物。 -->
 <html lang="zh-Hant">
@@ -1864,7 +1864,7 @@ say("助手","天井背風，神枱的香煙聚得住，適合開壇。");}},
 const HALL_PREP = {birth:"死者生辰八字",relic:"死者遺物（族長印章）",offering:"供品（須先知道死者喜好）",place:"招魂地點踩點（祠堂天井）"};
 const HALL_HINTS = [
 "助手：先逐個問五人的去向，再搜祠堂現場。刀和血衣都要化驗，不要急著指控——證據齊全，不代表證據是真的。",
-"助手：同一條問題，逐個問三兄弟，卷宗會自動對照口供。福伯不想得罪人，手上有實據才撬得開他的口。供品喜好問阿誠或福伯。",
+"助手：同一條問題，逐個問三兄弟，卷宗會自動對照口供。福伯不想得罪人，手上有實據才撬得開他的口。供品喜好問誰都行，五人都知道。",
 "助手：真相路線——口供矛盾、血跡化驗、福伯證詞或魂魄真話，三環齊全才指控三兄弟合謀栽贓。招魂時出示串供或化驗證據，令族長明白有人被冤枉，他才肯開口。",
 ];
 const CASE_HALL = {
@@ -1958,15 +1958,15 @@ offeringLabel(){ return "供品（臘味飯）"; },
 offeringWrong(){ return false; },
 askHook(who,t){
 const brothers=["eldest","second","third"];
-if(t==="food"&&(who==="cheng"||who==="watchman")) knowFood();
-if(t==="birth"&&(who==="cheng"||who==="watchman")) gainPrep("birth","生辰八字（族譜）");
+if(t==="food") knowFood(); // 五人答案都講明臘味飯，問邊個都算知喜好（真人測試：永康講咗唔解鎖係旗標不一致）
+if(t==="birth") gainPrep("birth","生辰八字（族譜）"); // 五人都講明農曆三月初八，同理
 if(brothers.includes(who)&&(t==="alibi"||t.startsWith("detail_"))){
 S.flags["asked_"+who+"_"+t]=true;
 const label={alibi:"去向",detail_time:"阿誠幾點入祠堂",detail_clothes:"阿誠穿什麼衫",detail_knife:"阿誠怎樣提刀"}[t];
 note("口供對照・"+HALL_SUSPECTS[who].name+"（"+label+"）："+HALL_SUSPECTS[who].answers[t]);
-if(t==="alibi"){
+if(t==="alibi"&&brothers.every(b=>S.flags["asked_"+b+"_alibi"])){
+// 一致口供要問齊三兄弟先成立，問一個就觸發會誤導玩家以為已經對照過
 addEvidence("testimony","三兄弟一致口供：三人一致指證阿誠那晚十一點提刀從祠堂側門出來，神色慌張。");
-if(brothers.every(b=>S.flags["asked_"+b+"_alibi"]))
 addEvidence("samewords","口供用字相同：三兄弟的口供一字不差，連用字都一樣——三個人親眼見到同一件事，說法不會一模一樣到這個地步。這是串供的痕跡。");
 }
 if(t.startsWith("detail_")&&brothers.every(b=>S.flags["asked_"+b+"_"+t]))
@@ -2107,8 +2107,11 @@ $("stPhase").textContent =!S.started?"未開始":S.over?"結案":S.soulOn?"子�
 $("stAction").textContent=S.action; $("stIncense").textContent=S.soulOn?S.incense:"-";
 $("stNight").textContent=S.night+"/2"; $("stAccuse").textContent=S.accuse;
 $("stHint").textContent=S.hint;
-$("prepList").innerHTML=Object.keys(PREP).map(k=>
-'<li class="'+(S.prep[k]?"done":"todo")+'">'+(S.prep[k]?"✓ ":"○ ")+PREP[k]+'</li>').join("");
+// 供品一行跟狀態走：知喜好後唔好再寫「須先知道死者喜好」誤導玩家
+$("prepList").innerHTML=Object.keys(PREP).map(k=>{
+const label=(k==="offering"&&CASE.offeringLabel&&(S.prep.offering||S.knowFood||CASE.canBuyOffering()))
+?CASE.offeringLabel()+(S.prep.offering?"":S.knowFood?"（已知喜好，可準備）":"（只知一半喜好，可準備但碎片減半）"):PREP[k];
+return '<li class="'+(S.prep[k]?"done":"todo")+'">'+(S.prep[k]?"✓ ":"○ ")+label+'</li>';}).join("");
 if(typeof buildSearches==="function"&&S.started) buildSearches();
 $("buyOfferingBtn").disabled =!S.started || S.over || S.soulOn ||!CASE.canBuyOffering() ||!!S.prep.offering;
 const ev=Object.keys(S.evidence);
@@ -2282,7 +2285,7 @@ const EMB = (() => {
       detail_time:["阿誠幾點入祠堂","你幾點見到阿誠出來"],
       detail_clothes:["阿誠那晚穿什麼衫","他穿的是黑衫還是白衫"],
       drunk:["阿誠那晚喝醉了嗎","他在酒席喝了多少酒"],
-      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲","你住在哪裡","你會不會下棋"]
+      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲","你住在哪裡","你會不會下棋","你吃飯了嗎","食咗飯未","天氣點呀","你今日點呀","最近點呀","你好嗎"]
     },
     soul: {
       greeting:["你好，聽得到我說話嗎","陳先生，你在嗎"],
@@ -2343,12 +2346,12 @@ const EMB = (() => {
       land_soul:["祖地打算怎樣分","遺囑想怎樣寫"],
       seal_soul:["族長印有什麼故事","你的遺物想留給誰"],
       village:["圍村還好嗎","祠堂要不要守下去"],
-      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲"]
+      _off:["今天天氣怎麼樣","你喜歡看什麼電影","你平常有什麼興趣愛好","附近有什麼好吃的餐廳","你今年幾歲","你吃飯了嗎","食咗飯未","天氣點呀"]
     }
   };
   const CANTO = [["尋晚","昨晚"],["琴晚","昨晚"],["去咗邊","去了哪裡"],["邊度","哪裡"],["點解","為什麼"],
     ["鍾意","喜歡"],["食乜","吃什麼"],["夾唔夾","相處如何"],["佢","他"],["唔","不"],["冇","沒有"],["咩","什麼"],["幾時","什麼時候"],
-    ["嗌交","吵架"],["鬧交","吵架"],["個仔","兒子"],["老細","老闆"],["返屋企","回家"],["出世","出生"]];
+    ["嗌交","吵架"],["鬧交","吵架"],["個仔","兒子"],["老細","老闆"],["返屋企","回家"],["出世","出生"],["食咗飯未","吃飯了嗎"],["食飽未","吃飽了嗎"],["天氣點","天氣怎麼樣"]];
   function normalize(t){ let s=t; for(const [a,b] of CANTO) s=s.split(a).join(b); return s; }
   function cos(a,b){ let d=0; for(let i=0;i<a.length;i++) d+=a[i]*b[i]; return d; }
   async function embedBatch(texts){
@@ -2522,12 +2525,55 @@ $("askChips").appendChild(b);
 function cleanInput(el){ return el.value.slice(0,4096)
 .replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"").trim().slice(0,256);}
 let emptyWarned=false, soulEmptyWarned=false;
-function matchTopics(text,table){
+// 複合問題被截走嘅話題要出聲提示，唔好靜默漏答（真人測試 v0.9.2）
+const TOPIC_LABELS={alibi:"你自己的去向",money:"錢銀債務",relationship:"與死者的關係",
+health:"死者健康",birth:"死者生辰",food:"死者喜好／供品",identity:"你的身份",
+lastseen:"最後見死者",deathopinion:"死因看法",suspectopinion:"誰最可疑",
+challenge:"質疑講大話",witness:"目擊聽聞",testimony:"口供一致／串供",
+detail_time:"阿誠幾點入祠堂",detail_clothes:"阿誠穿什麼衫",detail_knife:"阿誠怎樣提刀",
+knife:"柴刀",shirt:"血衣",will_land:"遺囑分地",hallkey:"祠堂鎖匙",drunk:"醉酒",
+person_cheng:"阿誠這個人",person_eldest:"永昌這個人",person_second:"永盛這個人",
+person_third:"永康這個人",person_brothers:"三兄弟",person_watchman:"福伯這個人",
+person_victim:"死者這個人",tea:"那杯茶",nickname:"乳名",backdoor:"後門",
+medicine:"藥物",shop:"賣店",bottle:"酒樽",kettle:"熱水壺",gate:"閘機",
+labref:"化驗所",tide:"船期潮汐",compass:"羅盤遺物",smuggling:"私運貨物",
+mastercall:"師父稱呼",fire:"起火",lighter:"打火機",can:"火水罐",
+insurance:"火險",repertoire:"名劇",apprentice_state:"阿駿狀態",tablet:"供奉牌位",
+headinjury:"頭傷",fan:"摺扇遺物",troupe_future:"戲班去向",
+who:"是誰下手",lastperson:"最後見到誰",lastnight:"出事那晚",wish:"心願",
+conceal:"有沒有隱瞞",sons:"三個兒子",cheng:"阿誠",watchman:"福伯",
+voices_soul:"聽到的聲音",land_soul:"祖地遺囑",seal_soul:"族長印章",
+food_soul:"供品喜好",feeling:"死時感受",fear:"害怕",forgive:"原諒怪責",
+smell:"氣味",sight:"看見的畫面",taste:"味道",sound:"聲音",family:"家人",
+past:"往事",afterlife:"死後去向",greeting:"打招呼",goodbye:"道別",
+howareyou:"你還好嗎",thanks:"道謝",timeline:"日常作息",village:"圍村祠堂"};
+function topicLabel(id){ return TOPIC_LABELS[id]||"其中一條問題"; }
+// 明確問自己去向（「你當晚去咗邊」）唔准俾細節話題嘅抑制規則食咗，
+// 亦唔准俾複合問題嘅 3 條上限截走——自己去向排最前。
+const OWN_ALIBI_RE=/你(當晚|嗰晚|那晚|尋晚|琴晚|昨晚|案發|自己)|你去咗邊|你喺邊|你去了哪|你在哪|你的去向|你嘅去向|你行蹤|你不在場/;
+function matchTopicsDetailed(text,table){
 // 先收集全部命中、過濾抑制規則，最後先截 3 個——唔好俾將被抑制嘅
 // 泛稱話題（例如「師父」）食咗複合問題嘅名額，漏答具體話題。
-const out=[];
-for(const [id,re] of table){ if(re.test(text)) out.push(id);}
-return CASE.filterTopics(text,out,table).slice(0,3);
+const raw=[];
+for(const [id,re] of table){ if(re.test(text)) raw.push(id);}
+let out=CASE.filterTopics(text,raw.slice(),table);
+if(raw.includes("alibi")&&OWN_ALIBI_RE.test(text))
+out=["alibi"].concat(out.filter(id=>id!=="alibi"));
+return {topics:out.slice(0,3),dropped:out.slice(3)};
+}
+function matchTopics(text,table){ return matchTopicsDetailed(text,table).topics; }
+function warnDropped(dropped){
+if(dropped&&dropped.length)
+sys("你一次問了幾件事，這次先答頭三件；「"+dropped.map(topicLabel).join("」、「")+"」還未答，逐條再問一次吧。");
+}
+// 閒聊（食咗飯未／天氣點／你好嗎）唔係盤問：唔扣行動點，唔入語意理解
+// 誤判去向。只喺冇命中任何實質話題時先算閒聊——複合句有實質問題照答。
+const CHITCHAT_RE=/食咗飯未|食飯未|食飽未|吃飯了嗎|吃了嗎|吃飽了嗎|飲咗茶未|天氣|你好嗎|你好唔好|你點呀|你點啊|今日點|今天怎樣|最近點|近來點|最近好嗎|心情點|心情如何|瞓得好唔好|睡得好嗎|忙唔忙|忙不忙|早晨|午安|晚安|哈囉|hello|^hi$|^你好[呀啊嗎？?！!。\s]*$/i;
+function chitchatReply(q){
+if(/天氣/.test(q)) return "天氣……我沒留意，心思都在這件事上。你問案子的事吧。";
+if(/食|吃|飲咗茶/.test(q)) return "吃過了，謝謝關心。閒話先放一邊，你問案子的事吧。";
+if(/瞓|睡/.test(q)) return "睡得不太好。……不說這些了，你問案子的事吧。";
+return "還好。……閒話先放一邊，你問案子的事吧，知道的我會說。";
 }
 // stateGen 只喺局面切換時遞增（開壇／送魂／重開），令等緊語意理解嘅
 // 舊問題失效；新問題本身唔遞增，連問兩句兩句都有答，唔會互相吞。
@@ -2541,7 +2587,13 @@ $("askInput").value="";
 const who=S.who, p=SUSPECTS[who], gen=stateGen;
 if(!p) return;
 say("你",q);
-let topics=matchTopics(q,TOPICS);
+const matched=matchTopicsDetailed(q,TOPICS);
+let topics=matched.topics;
+if(!topics.length&&CHITCHAT_RE.test(q)){
+say(p.name,chitchatReply(q));
+if(!S.flags.chitchatHinted){ S.flags.chitchatHinted=true; sys("閒聊不扣行動點。"); }
+render(); return;
+}
 if(!topics.length&&S.lastTopic&&/然後|跟住|之後點|點解咁講|為什麼這樣說|你確定|真係|真的嗎|頭先|剛才/.test(q)) topics=[S.lastTopic];
 if(!topics.length) topics=await EMB.semanticTopics(q,TOPICS.map(t=>t[0]),"ask");
 if(gen!==stateGen||!S.started||S.over||S.soulOn) return;
@@ -2558,6 +2610,7 @@ S.topicCount=S.topicCount||{}; const tc=(S.topicCount[who+":"+t]=(S.topicCount[w
 say(p.name,(p.answers[t]||p[t]||p.evasive)+(tc>=2?"（他停頓了一下，似乎不想再多說。）":""));
 CASE.askHook(who,t);
 }
+warnDropped(matched.dropped);
 render();
 }
 $("askBtn").onclick=ask;
@@ -2632,7 +2685,8 @@ soulEmptyWarned=false;
 $("soulInput").value="";
 const gen=stateGen;
 say("你",q);
-let topics=matchTopics(q,SOUL_TOPICS);
+const matchedSoul=matchTopicsDetailed(q,SOUL_TOPICS);
+let topics=matchedSoul.topics;
 if(!topics.length&&S.lastSoulTopic&&/佢|他|她|然後|跟住|之後|嬲過|再講/.test(q)) topics=[S.lastSoulTopic];
 if(!topics.length) topics=await EMB.semanticTopics(q,SOUL_TOPICS.map(t=>t[0]),"soul");
 if(gen!==stateGen||!S.soulOn||S.over) return;
@@ -2664,6 +2718,7 @@ if(CASE.soulProtectedTopics&&!(S.flags.soulDebunkStage>0)&&
 fresh.some(t=>CASE.soulProtectedTopics.includes(t)&&(S.soulAsked[t]||0)>=2)){
 if(addSoulPressure()) return;
 }
+warnDropped(matchedSoul.dropped);
 if(S.incense<=0) sys("香燒到盡頭，魂魄開始散去。點選「送魂」結束今晚。");
 renderSoulChips(); render();
 }
@@ -2741,7 +2796,8 @@ render();
 $("endNightBtn").onclick=()=>endNight(false);
 
 $("confrontBtn").onclick=()=>{
-if(!S.started||S.over||S.soulOn) return;
+if(S.soulOn){ sys("魂魄仍在壇前，不能在此時拆穿活人——先點選「送魂」結束今晚，再作拆穿。"); return;}
+if(!S.started||S.over) return;
 const who=$("confrontWho").value, what=$("confrontWhat").value;
 if(!Object.prototype.hasOwnProperty.call(SUSPECTS,who)||
 !Object.prototype.hasOwnProperty.call(S.evidence,what)){ sys("未有證物，無法拆穿。"); return;}
@@ -2820,7 +2876,8 @@ syncRitualButtons(); render();
 
 let accuseLockUntil=0;
 $("accuseBtn").onclick=()=>{
-if(!S.started||S.over||S.soulOn) return; // 無效指控唔郁 stateGen，唔誤殺等緊嘅問題；結案由 S.over 守衛
+if(S.soulOn){ sys("魂魄仍在壇前，不能在此時指控——先點選「送魂」結束今晚，再作指控。指控未提交，不扣次數。"); return;}
+if(!S.started||S.over) return; // 無效指控唔郁 stateGen，唔誤殺等緊嘅問題；結案由 S.over 守衛
 if(Date.now()<accuseLockUntil) return; // 防連撳一次燒晒兩次指控
 const who=$("accuseWho").value, how=$("accuseHow").value, what=$("accuseWhat").value;
 if(!Object.prototype.hasOwnProperty.call(SUSPECTS,who)||
