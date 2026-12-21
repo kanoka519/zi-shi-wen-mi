@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v0.9.4）
+<!-- 《子時問米》Space 版 — 由 ~/workspace/caibing-local/src/ 模塊組裝（v1.0.0）
      模塊：styles.css / body.html / data-case.js / data-case2.js / data-case3.js / data-case4.js / engine.js / fx.js / embedding.js / ui.js
      改遊戲請改 src/ 模塊再行 build-space.mjs，唔好直接改呢份組裝產物。 -->
 <html lang="zh-Hant">
@@ -10,8 +10,8 @@
 <link rel="icon" href="data:,">
 <title>子時問米 — 《第七夜的茶》·《渡輪霧》·《戲棚火》·《圍村祠堂》</title>
 <style>
-/* 《子時問米》v0.7.0 — styles.css
-   UI 採用外部 v3 原型風格（Kanon 揀選）：夜色底、金／硃砂／玉色、襯線標題、玻璃感面板 */
+/* 《子時問米》v1.0.0 — styles.css
+   UI 採用 v3 風格（Kanon 揀選）：夜色底、金／硃砂／玉色、襯線標題、玻璃感面板 */
 :root{--bg:#0a0c12;--bg-day:#14100d;--surface:rgba(24,21,20,.88);--surface2:rgba(34,29,27,.92);
 --border:rgba(212,175,114,.22);--border2:rgba(212,175,114,.48);--gold:#d9b372;--crimson:#c93b3b;
 --jade:#63b5a5;--ink:#efe7da;--muted:#a99d8d;--good:#9dbb7a;--bad:#d97b6c;--radius:12px}
@@ -81,7 +81,7 @@ summary{padding:8px 0;min-height:40px}
 </style>
 </head>
 <body>
-<!-- 《子時問米》v0.8.0 — body.html 介面結構 -->
+<!-- 《子時問米》v1.0.0 — body.html 介面結構 -->
 <div class="wrap">
 <h1>子時問米</h1>
 <div class="sub" id="caseSub">第一關《第七夜的茶》· 白天查活人，夜晚問死者 · 純本地運行，無需登入</div>
@@ -195,14 +195,14 @@ summary{padding:8px 0;min-height:40px}
 </div>
 </details>
 <button id="shareBtn" style="display:none">生成結案硃批卡（PNG）</button>
-<p class="note">原型說明：真相寫在案件數據中，由規則引擎控制；語意理解模型（約 24MB）會在背景下載並在本機運行，只負責理解問題的問法，下載失敗時自動退回純規則模式，遊戲照常進行。內容提示：死亡、喪親主題；民俗與藥理細節為虛構原型，正式版會查證。</p>
+<p class="note">遊戲說明：案件真相由規則引擎控制；語意理解模型（約 24MB）會在背景下載並在本機運行，只負責理解問題的問法，下載失敗時自動退回純規則模式，遊戲照常進行。內容提示：死亡、喪親主題；民俗與藥理細節為虛構情節，請勿當作真實依據。</p>
 </div>
 <script>
 "use strict";
 
 /* ===== src/data-case.js ===== */
-// 《子時問米》v0.7.0 — data-case.js 案件數據（真相層：嫌疑人/話題/魂魄/搜證/提示）
-// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+// 《子時問米》v1.0.0 — data-case.js 案件數據（真相層：嫌疑人/話題/魂魄/搜證/提示）
+// 模塊化源碼：改呢度，唔好直接改 dist/index.html（build 產物）。
 let SUSPECTS = {
 partner:{name:"羅志強（合夥人）", mood:0,
 answers:{
@@ -578,7 +578,7 @@ return out;
 
 
 /* ===== src/data-case2.js ===== */
-// 《子時問米》v0.7.0 — data-case2.js 第二關《渡輪霧》案件數據
+// 《子時問米》v1.0.0 — data-case2.js 第二關《渡輪霧》案件數據
 // 設計：DESIGN-case2.md（Kanon 已批准）。難度嚟自證據前置、假證據、
 // 嫌疑人講大話、供品喜好兩人拼湊、遺物喺兇手工具箱、行動點 12。
 // 公平閘門：純日間證據鏈 A（化驗）或 B（時間線）任一條可破案；
@@ -993,7 +993,7 @@ return out;
 
 
 /* ===== src/data-case3.js ===== */
-// 《子時問米》v0.8.0 — data-case3.js 第三關《戲棚火》案件數據
+// 《子時問米》v1.0.0 — data-case3.js 第三關《戲棚火》案件數據
 // 設計（Kanon 已批准）：死者魂魄護住兇手徒弟，關鍵碎片講大話誤導（指向班主）
 // 或迴避；玩家用白天物證向魂魄出示拆穿，佢先講真話一部分，逼太盡（壓力3）
 // 魂散嗰晚完。兩條路線：坦白（集齊三件心結證據＋師父遺物，揀啱組合令徒弟
@@ -1524,7 +1524,7 @@ return out;
 
 
 /* ===== src/data-case4.js ===== */
-// 《子時問米》v0.9.0 — data-case4.js 第四關《圍村祠堂》案件數據
+// 《子時問米》v1.0.0 — data-case4.js 第四關《圍村祠堂》案件數據
 // 設計（Kanon 已批准）：五名嫌疑人——外來女婿阿誠被屈、三兄弟合謀殺父
 // 栽贓、看更福伯中立。假證據鏈（阿誠把刀、血衣、三兄弟一致口供）表面
 // 齊全：指控阿誠會成功結案，但評級封頂 C，結局留伏筆，玩家唔知真相。
@@ -2082,8 +2082,8 @@ const CASES = { tea:CASE_TEA, ferry:CASE_FERRY, opera:CASE_OPERA, hall:CASE_HALL
 
 
 /* ===== src/engine.js ===== */
-// 《子時問米》v0.8.0 — engine.js 狀態、渲染、問診/問魂引擎
-// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+// 《子時問米》v1.0.0 — engine.js 狀態、渲染、問診/問魂引擎
+// 模塊化源碼：改呢度，唔好直接改 dist/index.html（build 產物）。
 
 const $ = id => document.getElementById(id);
 const logEl = $("log");
@@ -2168,8 +2168,8 @@ S.score.confront++; return true;
 
 
 /* ===== src/fx.js ===== */
-// 《子時問米》v0.7.0 — fx.js 演出層（程序化音效／頓幀／震動）
-// 合併自外部 v3 原型演出層；香煙氛圍改 CSS 漸層（Canvas 覆蓋層會阻擋 widget 點擊，已移除）。
+// 《子時問米》v1.0.0 — fx.js 演出層（程序化音效／頓幀／震動）
+// 合併自 v3 演出層；香煙氛圍改 CSS 漸層（Canvas 覆蓋層會阻擋 widget 點擊，已移除）。
 let soundOn = true;
 const FX = (() => {
   let AC = null;
@@ -2231,17 +2231,17 @@ const BGM = (() => {
 
 
 /* ===== src/embedding.js ===== */
-// 《子時問米》v0.8.0 — embedding.js 語意理解層（背景下載，漸進增強）
+// 《子時問米》v1.0.0 — embedding.js 語意理解層（背景下載，漸進增強）
 // 模型：Xenova/bge-small-zh-v1.5（int8 ONNX，約 24MB），Transformers.js 本地運行。
 // 規則引擎仍然揸住真相；embedding 只喺規則認唔到話題時幫手理解問題，
 // 回傳最相似嘅一個話題；閒聊干擾類（_off）贏或相似度低過門檻就當離題。
 // 載入失敗／離線／唔支援時靜默降級純規則，遊戲照玩。
-// 門檻與原型句經本地 ONNX 實測調校（18 句規則外問法中 17、8 句閒聊全拒）。
+// 門檻與參照句經本地 ONNX 實測調校（18 句規則外問法中 17、8 句閒聊全拒）。
 const EMB = (() => {
   let extractor = null, ready = false;
-  const protoVecs = { ask:{}, soul:{} };
+  const refVecs = { ask:{}, soul:{} };
   const THRESHOLD = 0.58;
-  const PROTO = {
+  const REF = {
     ask: {
       alibi:["你昨晚去了哪裡","案發當晚你的行蹤","那晚你有沒有回過茶樓","你什麼時候離開茶樓","那天晚上你人在哪裡"],
       money:["有沒有掹水挪用公款","舖頭盤數怎樣","你欠了多少錢","財務狀況如何","有沒有拖欠薪水","你有沒有欠債","生意虧損嚴重嗎","你手頭緊不緊","你經濟上有沒有困難"],
@@ -2401,8 +2401,8 @@ const EMB = (() => {
         }
       });
       for (const ctx of ["ask","soul"])
-        for (const [id, phrases] of Object.entries(PROTO[ctx]))
-          protoVecs[ctx][id] = await embedBatch(phrases);
+        for (const [id, phrases] of Object.entries(REF[ctx]))
+          refVecs[ctx][id] = await embedBatch(phrases);
       ready = true;
       clearTimeout(watchdog);
       setStatus("語意理解：已啟用");
@@ -2413,7 +2413,7 @@ const EMB = (() => {
     if(!ready) return [];
     try{
       const v = (await embedBatch([text]))[0];
-      const table = protoVecs[ctx] || protoVecs.ask;
+      const table = refVecs[ctx] || refVecs.ask;
       let best = null, bestScore = -1;
       for (const id of allowedIds.concat("_off")) {
         const vecs = table[id] || [];
@@ -2429,8 +2429,8 @@ const EMB = (() => {
 
 
 /* ===== src/ui.js ===== */
-// 《子時問米》v0.8.0 — ui.js 事件綁定（選關/開始/提示/分頁/搜證/招魂/拆穿/指控）
-// 模塊化源碼：改呢度，唔好直接改 dist/prototype.html（build 產物）。
+// 《子時問米》v1.0.0 — ui.js 事件綁定（選關/開始/提示/分頁/搜證/招魂/拆穿/指控）
+// 模塊化源碼：改呢度，唔好直接改 dist/index.html（build 產物）。
 // 案件內容全部讀 CASE（data-case.js 第一關 / data-case2.js 第二關），引擎唔寫死劇情。
 
 // ===== 選關與案件載入 =====
